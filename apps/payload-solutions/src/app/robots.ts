@@ -3,7 +3,7 @@ import { brands } from '@payload-solutions/brand'
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api'] }],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api', '/auth', '/dashboard', '/onboarding'] }],
     sitemap: `${brands.solutions.url}/sitemap.xml`,
   }
 }

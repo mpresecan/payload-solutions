@@ -5,7 +5,7 @@ import { HeaderThemeSync } from '@payload-solutions/brand/use-header-theme'
 
 import { BrandIcon } from '@/components/brand-icon'
 import { MobileMenu } from '@/components/mobile-menu'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/site-button'
 
 const brand = brands.solutions
 
@@ -49,6 +49,11 @@ export function SiteHeader() {
           >
             <BrandIcon icon={siGithub} size={18} />
           </a>
+          {/* /dashboard sends a signed-out visitor to sign-in and back, so one link serves both.
+              The account area is a separate root layout: this is a full page load by design. */}
+          <Link href="/dashboard" className="hidden px-2 text-sm text-fg-muted transition-colors hover:text-fg sm:inline-block">
+            Account
+          </Link>
           <div className="ml-1 hidden sm:block">
             {/* Hairline, not a filled block: on true black the header stays monochrome and the
                 accent is spent on the page itself. */}
@@ -57,7 +62,7 @@ export function SiteHeader() {
             </Button>
           </div>
           <MobileMenu
-            items={NAV}
+            items={[...NAV, { href: '/dashboard', label: 'Account' }]}
             cta={{ href: '/#contact', label: 'Start a project' }}
             github={brand.github}
             x={X_URL}

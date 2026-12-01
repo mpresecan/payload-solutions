@@ -11,6 +11,7 @@ import * as migration_20261026_121000_case_study_layron from './20261026_121000_
 import * as migration_20261026_130000_consent_save_label from './20261026_130000_consent_save_label';
 import * as migration_20261116_090000_case_study_aigenica from './20261116_090000_case_study_aigenica';
 import * as migration_20261116_122438_stack_pro_waitlist from './20261116_122438_stack_pro_waitlist';
+import * as migration_20261201_171305_stack_accounts from './20261201_171305_stack_accounts';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261116_122438_stack_pro_waitlist.up,
     down: migration_20261116_122438_stack_pro_waitlist.down,
-    name: '20261116_122438_stack_pro_waitlist'
+    name: '20261116_122438_stack_pro_waitlist',
+  },
+  {
+    up: migration_20261201_171305_stack_accounts.up,
+    down: migration_20261201_171305_stack_accounts.down,
+    name: '20261201_171305_stack_accounts'
   },
 ];

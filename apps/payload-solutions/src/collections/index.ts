@@ -1,23 +1,22 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
 
+import { adminOnly, anyone } from '@/access'
 import { PRO_STAGES, PRO_VERTICALS } from '@/lib/pro'
 
-const anyone: Access = () => true
-const authenticated: Access = ({ req }) => Boolean(req.user)
+export { Organizations } from './Organizations'
+export { Users } from './Users'
 
-/** Site editors. Payload's native auth is enough for the agency site. */
-export const Users: CollectionConfig = {
-  slug: 'users',
-  auth: true,
-  admin: { useAsTitle: 'email', group: 'Admin' },
-  access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
-  fields: [{ name: 'name', type: 'text' }],
-}
+/**
+ * Access on this site, since it became a Payload Stack instance: anyone can sign up, so "signed in"
+ * no longer means "works here". Every write to site content, and every read of what visitors send
+ * us (contact submissions, the Pro waitlist), is for site administrators only — the `admin` role
+ * managed by Better Auth's admin plugin (src/access).
+ */
 
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: { group: 'Content' },
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: anyone, create: adminOnly, update: adminOnly, delete: adminOnly },
   upload: { mimeTypes: ['image/*'] },
   fields: [{ name: 'alt', type: 'text', required: true }],
 }
@@ -32,7 +31,7 @@ const STATUS_OPTIONS = [
 export const Products: CollectionConfig = {
   slug: 'products',
   admin: { useAsTitle: 'name', group: 'Catalogue', defaultColumns: ['name', 'status', 'order'] },
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: anyone, create: adminOnly, update: adminOnly, delete: adminOnly },
   defaultSort: 'order',
   fields: [
     { name: 'name', type: 'text', required: true },
@@ -56,7 +55,7 @@ export const Products: CollectionConfig = {
 export const Plugins: CollectionConfig = {
   slug: 'plugins',
   admin: { useAsTitle: 'name', group: 'Catalogue', defaultColumns: ['name', 'packageName', 'status', 'order'] },
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: anyone, create: adminOnly, update: adminOnly, delete: adminOnly },
   defaultSort: 'order',
   fields: [
     { name: 'name', type: 'text', required: true },
@@ -76,7 +75,7 @@ export const RoadmapItems: CollectionConfig = {
   slug: 'roadmap-items',
   labels: { singular: 'Roadmap item', plural: 'Roadmap' },
   admin: { useAsTitle: 'title', group: 'Catalogue', defaultColumns: ['title', 'stage', 'quarter', 'order'] },
-  access: { read: anyone, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: anyone, create: adminOnly, update: adminOnly, delete: adminOnly },
   defaultSort: 'order',
   fields: [
     { name: 'title', type: 'text', required: true },
@@ -105,7 +104,7 @@ export const ContactSubmissions: CollectionConfig = {
   slug: 'contact-submissions',
   labels: { singular: 'Contact submission', plural: 'Contact submissions' },
   admin: { useAsTitle: 'email', group: 'Inbox', defaultColumns: ['email', 'company', 'topic', 'createdAt'] },
-  access: { read: authenticated, create: anyone, update: authenticated, delete: authenticated },
+  access: { read: adminOnly, create: anyone, update: adminOnly, delete: adminOnly },
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'email', type: 'email', required: true },
@@ -174,9 +173,9 @@ export const CaseStudies: CollectionConfig = {
   },
   access: {
     read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
-    create: authenticated,
-    update: authenticated,
-    delete: authenticated,
+    create: adminOnly,
+    update: adminOnly,
+    delete: adminOnly,
   },
   versions: { drafts: true },
   defaultSort: '-publishedAt',
@@ -257,7 +256,7 @@ export const ProWaitlist: CollectionConfig = {
     defaultColumns: ['email', 'verticals', 'stage', 'status', 'createdAt'],
     description: 'People waiting for Payload Stack Pro, and which verticals they want first.',
   },
-  access: { read: authenticated, create: authenticated, update: authenticated, delete: authenticated },
+  access: { read: adminOnly, create: adminOnly, update: adminOnly, delete: adminOnly },
   defaultSort: '-createdAt',
   fields: [
     { name: 'email', type: 'email', required: true, unique: true, index: true },

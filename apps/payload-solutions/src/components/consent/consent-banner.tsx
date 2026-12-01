@@ -3,7 +3,7 @@
 import { useConsent } from '@payload-solutions/consent-react'
 import { Cookie } from '@phosphor-icons/react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/site-button'
 import { cn } from '@/lib/cn'
 
 import { ConsentPreferencesDialog } from './consent-preferences-dialog'

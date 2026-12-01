@@ -5,7 +5,7 @@ import { Email } from '@payload-solutions/brand/email'
 import posthog from 'posthog-js'
 import { useActionState } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/site-button'
 import { PRO_STAGES, PRO_VERTICALS } from '@/lib/pro'
 import { joinProWaitlist, type WaitlistState } from './actions'
 

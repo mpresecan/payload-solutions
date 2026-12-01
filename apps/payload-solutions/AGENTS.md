@@ -17,3 +17,35 @@ repo. Before changing anything legal-adjacent:
 - Use the `payload-consent` MCP server for anything that needs judgement, and read its skill first.
 - Never invent a legal fact (controller identity, legal basis, retention period, DPO). Ask.
 - Drafts are proposed to `.consent/proposals` and applied as draft versions only, never published.
+
+## Accounts: this site is a Payload Stack instance
+
+Since 2026-12 payload.solutions runs the Payload Stack account layer on top of the marketing site:
+Better Auth (via `payload-auth`), organizations, Stripe billing, transactional emails and the
+action scheduler. `src/stack.config.ts` is the one file that describes it; `src/lib/env.ts`
+validates the environment. The modules are the template's (`templates/payload-stack`), kept in the
+same places so fixes can be carried across in either direction.
+
+- **Two root layouts.** `src/app/(frontend)` is the marketing site and the docs (brand tokens,
+  Fumadocs, `globals.css`). `src/app/(stack)` is sign-in, onboarding and the dashboard (shadcn/ui,
+  Better Auth UI, `stack.css`). Neither stylesheet knows about the other; do not import across.
+  shadcn components live in `src/components/ui`; the site's own button is `src/components/site-button.tsx`.
+- **"Signed in" is not "works here".** Anyone can sign up. Every write to site content, and every
+  read of what visitors send (contact submissions, the Pro waitlist, consent records, the email
+  log), must use `adminOnly` from `src/access`. Never use `authenticated` for site content. A new
+  plugin's default access is usually "any signed-in user": pass it `adminOnly` explicitly and check
+  its custom endpoints (see `src/emails/guard.ts`).
+- **Nothing is tenant-scoped yet.** `TENANT_SCOPED_COLLECTIONS` in `src/tenancy/cleanup.ts` is
+  empty on purpose; site media is not a customer's. Pro licences will be the first entry.
+- **Create migrations with the Stripe keys set.** Without `STRIPE_SECRET_KEY` and
+  `STRIPE_WEBHOOK_SECRET` the Stripe plugin is not registered, so the `subscriptions` collection
+  and the `stripeCustomerId` columns drop out of the schema and `payload migrate:create` would
+  generate a migration that deletes them. Any placeholder values will do for generating.
+  For the same reason, `pnpm dev` (schema push) against a migrated database without the keys will
+  offer to drop those tables: decline, or set placeholder keys.
+- **Deploys migrate.** Vercel runs `turbo run ci`, which is `payload migrate && next build`.
+- **Billing is hidden until the keys exist.** `billingReady` (src/lib/env.ts) gates the sidebar
+  links, the overview card and the post-onboarding redirect. The plan in `stack.config.ts` is a
+  placeholder (amount 0) until pricing is decided.
+- **Editors' old passwords** still work through `src/lib/auth/legacy-password.ts`; see the
+  `stack_accounts` migration.

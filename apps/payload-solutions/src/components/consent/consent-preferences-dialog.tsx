@@ -4,7 +4,7 @@ import { useCategory, useConsent } from '@payload-solutions/consent-react'
 import { CaretDown, Cookie } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/site-button'
 import { cn } from '@/lib/cn'
 
 /**
