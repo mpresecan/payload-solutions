@@ -12,7 +12,20 @@
         "NEXT_PUBLIC_SITE_URL",
         "RESEND_API_KEY",
         "CONTACT_NOTIFY_EMAIL",
-        "DATABASE_*"
+        "DATABASE_*",
+        "BETTER_AUTH_SECRET",
+        "EMAIL_FROM",
+        "EMAIL_FROM_NAME",
+        "STRIPE_*",
+        "NEXT_PUBLIC_STRIPE_*",
+        "CRON_SECRET",
+        "RUN_JOBS_IN_PROCESS",
+        "SENTRY_*",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "R2_*",
+        "NEXT_PUBLIC_POSTHOG_*",
+        "GOOGLE_CLIENT_*",
+        "GITHUB_CLIENT_*"
       ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
@@ -25,7 +38,20 @@
         "NEXT_PUBLIC_SITE_URL",
         "RESEND_API_KEY",
         "CONTACT_NOTIFY_EMAIL",
-        "DATABASE_*"
+        "DATABASE_*",
+        "BETTER_AUTH_SECRET",
+        "EMAIL_FROM",
+        "EMAIL_FROM_NAME",
+        "STRIPE_*",
+        "NEXT_PUBLIC_STRIPE_*",
+        "CRON_SECRET",
+        "RUN_JOBS_IN_PROCESS",
+        "SENTRY_*",
+        "NEXT_PUBLIC_SENTRY_DSN",
+        "R2_*",
+        "NEXT_PUBLIC_POSTHOG_*",
+        "GOOGLE_CLIENT_*",
+        "GITHUB_CLIENT_*"
       ],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },

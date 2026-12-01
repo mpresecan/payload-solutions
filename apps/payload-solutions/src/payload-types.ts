@@ -67,6 +67,18 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    users: User;
+    sessions: Session;
+    accounts: Account;
+    verifications: Verification;
+    apiKeys: ApiKey;
+    twoFactors: TwoFactor;
+    passkeys: Passkey;
+    organizations: Organization;
+    members: Member;
+    invitations: Invitation;
+    subscriptions: Subscription;
+    'admin-invitations': AdminInvitation;
     products: Product;
     plugins: Plugin;
     'roadmap-items': RoadmapItem;
@@ -74,21 +86,48 @@ export interface Config {
     'contact-submissions': ContactSubmission;
     'pro-waitlist': ProWaitlist;
     media: Media;
-    users: User;
+    'transactional-emails': TransactionalEmail;
+    'email-log': EmailLog;
     'consent-categories': ConsentCategory;
     'consent-trackers': ConsentTracker;
     'consent-records': ConsentRecord;
     'legal-pages': LegalPage;
     'consent-processors': ConsentProcessor;
     'consent-audits': ConsentAudit;
+    'scheduled-actions': ScheduledAction;
+    'scheduled-action-logs': ScheduledActionLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    users: {
+      account: 'accounts';
+      session: 'sessions';
+    };
+    organizations: {
+      member: 'members';
+      invitation: 'invitations';
+    };
+    'scheduled-actions': {
+      logs: 'scheduled-action-logs';
+    };
+  };
   collectionsSelect: {
+    users: UsersSelect<false> | UsersSelect<true>;
+    sessions: SessionsSelect<false> | SessionsSelect<true>;
+    accounts: AccountsSelect<false> | AccountsSelect<true>;
+    verifications: VerificationsSelect<false> | VerificationsSelect<true>;
+    apiKeys: ApiKeysSelect<false> | ApiKeysSelect<true>;
+    twoFactors: TwoFactorsSelect<false> | TwoFactorsSelect<true>;
+    passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
+    organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
+    members: MembersSelect<false> | MembersSelect<true>;
+    invitations: InvitationsSelect<false> | InvitationsSelect<true>;
+    subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
+    'admin-invitations': AdminInvitationsSelect<false> | AdminInvitationsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     plugins: PluginsSelect<false> | PluginsSelect<true>;
     'roadmap-items': RoadmapItemsSelect<false> | RoadmapItemsSelect<true>;
@@ -96,13 +135,16 @@ export interface Config {
     'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
     'pro-waitlist': ProWaitlistSelect<false> | ProWaitlistSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
+    'transactional-emails': TransactionalEmailsSelect<false> | TransactionalEmailsSelect<true>;
+    'email-log': EmailLogSelect<false> | EmailLogSelect<true>;
     'consent-categories': ConsentCategoriesSelect<false> | ConsentCategoriesSelect<true>;
     'consent-trackers': ConsentTrackersSelect<false> | ConsentTrackersSelect<true>;
     'consent-records': ConsentRecordsSelect<false> | ConsentRecordsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     'consent-processors': ConsentProcessorsSelect<false> | ConsentProcessorsSelect<true>;
     'consent-audits': ConsentAuditsSelect<false> | ConsentAuditsSelect<true>;
+    'scheduled-actions': ScheduledActionsSelect<false> | ScheduledActionsSelect<true>;
+    'scheduled-action-logs': ScheduledActionLogsSelect<false> | ScheduledActionLogsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -114,10 +156,16 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'email-settings': EmailSetting;
     'consent-settings': ConsentSetting;
+    'scheduler-status': SchedulerStatus;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    'email-settings': EmailSettingsSelect<false> | EmailSettingsSelect<true>;
     'consent-settings': ConsentSettingsSelect<false> | ConsentSettingsSelect<true>;
+    'scheduler-status': SchedulerStatusSelect<false> | SchedulerStatusSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -127,12 +175,54 @@ export interface Config {
   jobs: {
     tasks: {
       consentPurgeRecords: TaskConsentPurgeRecords;
+      'scheduler-run': TaskSchedulerRun;
+      'scheduler-tick': TaskSchedulerTick;
       inline: {
         input: unknown;
         output: unknown;
       };
     };
     workflows: unknown;
+  };
+  /**
+   * Generated by @payload-solutions/plugin-emails
+   */
+  emails: {
+    'email-verification': EmailEmailVerification;
+    'magic-link': EmailMagicLink;
+    'password-reset': EmailPasswordReset;
+    'password-changed': EmailPasswordChanged;
+    'two-factor-code': EmailTwoFactorCode;
+    'admin-invite': EmailAdminInvite;
+    welcome: EmailWelcome;
+    'email-change-confirmation': EmailEmailChangeConfirmation;
+    'email-changed': EmailEmailChanged;
+    'account-deletion-confirmation': EmailAccountDeletionConfirmation;
+    'account-deleted': EmailAccountDeleted;
+    'organization-invitation': EmailOrganizationInvitation;
+    'organization-member-joined': EmailOrganizationMemberJoined;
+    'organization-invitation-accepted': EmailOrganizationInvitationAccepted;
+    'organization-role-changed': EmailOrganizationRoleChanged;
+    'organization-member-removed': EmailOrganizationMemberRemoved;
+    'subscription-started': EmailSubscriptionStarted;
+    'subscription-updated': EmailSubscriptionUpdated;
+    'subscription-canceled': EmailSubscriptionCanceled;
+    'subscription-ended': EmailSubscriptionEnded;
+    'trial-ending': EmailTrialEnding;
+    'trial-expired': EmailTrialExpired;
+    'payment-succeeded': EmailPaymentSucceeded;
+    'payment-failed': EmailPaymentFailed;
+  };
+  /**
+   * Generated by @payload-solutions/plugin-action-scheduler
+   */
+  scheduledActions: {
+    'maintenance.prune-auth-records': ScheduledActionMaintenancePruneAuthRecords;
+    'accounts.purge-unverified': ScheduledActionAccountsPurgeUnverified;
+    'organizations.expire-invitations': ScheduledActionOrganizationsExpireInvitations;
+    'billing.trial-reminder': ScheduledActionBillingTrialReminder;
+    'billing.payment-reminder': ScheduledActionBillingPaymentReminder;
+    'emails.send': ScheduledActionEmailsSend;
   };
 }
 export interface UserAuthOperations {
@@ -152,6 +242,524 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  /**
+   * Set when the user completes onboarding.
+   */
+  onboardedAt?: string | null;
+  /**
+   * Users chosen display name
+   */
+  name: string;
+  /**
+   * The email of the user
+   */
+  email: string;
+  /**
+   * Whether the email of the user has been verified
+   */
+  emailVerified: boolean;
+  /**
+   * The image of the user
+   */
+  image?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * The role/ roles of the user
+   */
+  role?: ('admin' | 'user')[] | null;
+  /**
+   * Whether the user is banned from the platform
+   */
+  banned?: boolean | null;
+  /**
+   * The reason for the ban
+   */
+  banReason?: string | null;
+  /**
+   * The date and time when the ban will expire
+   */
+  banExpires?: string | null;
+  /**
+   * Whether the user has two factor authentication enabled
+   */
+  twoFactorEnabled?: boolean | null;
+  /**
+   * The Stripe customer ID of the user
+   */
+  stripeCustomerId?: string | null;
+  account?: {
+    docs?: (number | Account)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  session?: {
+    docs?: (number | Session)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  tenants?:
+    | {
+        tenant: number | Organization;
+        /**
+         * Mirrors the Better Auth membership role.
+         */
+        role?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  collection: 'users';
+}
+/**
+ * Accounts are used to store user accounts for authentication providers
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accounts".
+ */
+export interface Account {
+  id: number;
+  issuer: string;
+  /**
+   * The id of the account as provided by the SSO or equal to userId for credential accounts
+   */
+  accountId: string;
+  /**
+   * The id of the provider as provided by the SSO
+   */
+  providerId: string;
+  /**
+   * The user that the account belongs to
+   */
+  user: number | User;
+  /**
+   * The access token of the account. Returned by the provider
+   */
+  accessToken?: string | null;
+  /**
+   * The refresh token of the account. Returned by the provider
+   */
+  refreshToken?: string | null;
+  /**
+   * The id token for the account. Returned by the provider
+   */
+  idToken?: string | null;
+  /**
+   * The date and time when the access token will expire
+   */
+  accessTokenExpiresAt?: string | null;
+  /**
+   * The date and time when the refresh token will expire
+   */
+  refreshTokenExpiresAt?: string | null;
+  /**
+   * The scope of the account. Returned by the provider
+   */
+  scope?: string | null;
+  /**
+   * The hashed password of the account. Mainly used for email and password authentication
+   */
+  password?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+/**
+ * Sessions are active sessions for users. They are used to authenticate users with a session token
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sessions".
+ */
+export interface Session {
+  id: number;
+  /**
+   * The date and time when the session will expire
+   */
+  expiresAt: string;
+  /**
+   * The unique session token
+   */
+  token: string;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * The IP address of the device
+   */
+  ipAddress?: string | null;
+  /**
+   * The user agent information of the device
+   */
+  userAgent?: string | null;
+  /**
+   * The user that the session belongs to
+   */
+  user: number | User;
+  /**
+   * The admin who is impersonating this session
+   */
+  impersonatedBy?: (number | null) | User;
+  /**
+   * The currently active organization for the session
+   */
+  activeOrganization?: (number | null) | Organization;
+}
+/**
+ * Organizations are groups of users that share access to certain resources.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations".
+ */
+export interface Organization {
+  id: number;
+  /**
+   * Set when the organization finished onboarding.
+   */
+  onboardedAt?: string | null;
+  /**
+   * The name of the organization.
+   */
+  name: string;
+  /**
+   * The slug of the organization.
+   */
+  slug: string;
+  /**
+   * The logo of the organization.
+   */
+  logo?: string | null;
+  createdAt: string;
+  /**
+   * Additional metadata for the organization.
+   */
+  metadata?: string | null;
+  stripeCustomerId?: string | null;
+  member?: {
+    docs?: (number | Member)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  invitation?: {
+    docs?: (number | Invitation)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+}
+/**
+ * Members of an organization.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members".
+ */
+export interface Member {
+  id: number;
+  /**
+   * The organization that the member belongs to.
+   */
+  organization: number | Organization;
+  /**
+   * The user that is a member of the organization.
+   */
+  user: number | User;
+  /**
+   * The role of the member in the organization.
+   */
+  role: string;
+  createdAt: string;
+  updatedAt: string;
+}
+/**
+ * Invitations to join an organization
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invitations".
+ */
+export interface Invitation {
+  id: number;
+  /**
+   * The organization that the user is being invited to.
+   */
+  organization: number | Organization;
+  /**
+   * The email of the user being invited.
+   */
+  email: string;
+  /**
+   * The role of the user being invited.
+   */
+  role?: string | null;
+  /**
+   * The status of the invitation.
+   */
+  status: string;
+  /**
+   * The date and time when the invitation will expire.
+   */
+  expiresAt: string;
+  createdAt: string;
+  /**
+   * The user who invited the user.
+   */
+  inviter: number | User;
+  updatedAt: string;
+}
+/**
+ * Verifications are used to verify authentication requests
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verifications".
+ */
+export interface Verification {
+  id: number;
+  /**
+   * The identifier of the verification request
+   */
+  identifier: string;
+  /**
+   * The value to be verified
+   */
+  value: string;
+  /**
+   * The date and time when the verification request will expire
+   */
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+/**
+ * API keys are used to authenticate requests to the API.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "apiKeys".
+ */
+export interface ApiKey {
+  id: number;
+  configId: string;
+  /**
+   * The name of the API key.
+   */
+  name?: string | null;
+  /**
+   * The starting characters of the API key.
+   */
+  start?: string | null;
+  /**
+   * The user or organization associated with the API key.
+   */
+  referenceId: string;
+  /**
+   * The API Key prefix. Stored as plain text.
+   */
+  prefix?: string | null;
+  /**
+   * The hashed API key itself.
+   */
+  key: string;
+  /**
+   * The interval to refill the key in milliseconds.
+   */
+  refillInterval?: number | null;
+  /**
+   * The amount to refill the remaining count of the key.
+   */
+  refillAmount?: number | null;
+  /**
+   * The date and time when the key was last refilled.
+   */
+  lastRefillAt?: string | null;
+  /**
+   * Whether the API key is enabled.
+   */
+  enabled?: boolean | null;
+  /**
+   * Whether the API key has rate limiting enabled.
+   */
+  rateLimitEnabled?: boolean | null;
+  /**
+   * The time window in milliseconds for the rate limit.
+   */
+  rateLimitTimeWindow?: number | null;
+  /**
+   * The maximum number of requests allowed within the rate limit time window.
+   */
+  rateLimitMax?: number | null;
+  /**
+   * The number of requests made within the rate limit time window.
+   */
+  requestCount?: number | null;
+  /**
+   * The number of requests remaining.
+   */
+  remaining?: number | null;
+  /**
+   * The date and time of the last request made to the key.
+   */
+  lastRequest?: string | null;
+  /**
+   * The date and time of when the API key will expire.
+   */
+  expiresAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /**
+   * The permissions for the API key.
+   */
+  permissions?: string | null;
+  /**
+   * Any additional metadata you want to store with the key.
+   */
+  metadata?: string | null;
+}
+/**
+ * Two factor authentication secrets
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "twoFactors".
+ */
+export interface TwoFactor {
+  id: number;
+  /**
+   * The secret used to generate the TOTP code.
+   */
+  secret: string;
+  /**
+   * The backup codes used to recover access to the account if the user loses access to their phone or email
+   */
+  backupCodes: string;
+  /**
+   * The user that the two factor authentication secret belongs to
+   */
+  user: number | User;
+  verified?: boolean | null;
+  failedVerificationCount?: number | null;
+  lockedUntil?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Passkeys are used to authenticate users
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys".
+ */
+export interface Passkey {
+  id: number;
+  /**
+   * The name of the passkey
+   */
+  name?: string | null;
+  /**
+   * The public key of the passkey
+   */
+  publicKey: string;
+  /**
+   * The user that the passkey belongs to
+   */
+  user: number | User;
+  /**
+   * The unique identifier of the registered credential
+   */
+  credentialId: string;
+  /**
+   * The counter of the passkey
+   */
+  counter: number;
+  /**
+   * The type of device used to register the passkey
+   */
+  deviceType: string;
+  /**
+   * Whether the passkey is backed up
+   */
+  backedUp: boolean;
+  /**
+   * The transports used to register the passkey
+   */
+  transports: string;
+  createdAt: string;
+  aaguid?: string | null;
+  updatedAt: string;
+}
+/**
+ * Subscriptions are used to manage the subscriptions of the users
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriptions".
+ */
+export interface Subscription {
+  id: number;
+  /**
+   * The name of the subscription plan
+   */
+  plan: string;
+  /**
+   * The ID this subscription is associated with (user ID by default)
+   */
+  referenceId: string;
+  /**
+   * The Stripe customer ID
+   */
+  stripeCustomerId?: string | null;
+  /**
+   * The Stripe subscription ID
+   */
+  stripeSubscriptionId?: string | null;
+  /**
+   * The status of the subscription (active, canceled, etc.)
+   */
+  status?: string | null;
+  /**
+   * Start date of the current billing period
+   */
+  periodStart?: string | null;
+  /**
+   * End date of the current billing period
+   */
+  periodEnd?: string | null;
+  /**
+   * Start date of the trial period
+   */
+  trialStart?: string | null;
+  /**
+   * End date of the trial period
+   */
+  trialEnd?: string | null;
+  /**
+   * Whether the subscription will be canceled at the end of the period
+   */
+  cancelAtPeriodEnd?: boolean | null;
+  cancelAt?: string | null;
+  canceledAt?: string | null;
+  endedAt?: string | null;
+  /**
+   * Number of seats for team plans
+   */
+  seats?: number | null;
+  billingInterval?: string | null;
+  stripeScheduleId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-invitations".
+ */
+export interface AdminInvitation {
+  id: number;
+  role: 'admin' | 'user';
+  token: string;
+  /**
+   * The invitation is invalid after this time.
+   */
+  expiresAt: string;
+  url?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -381,31 +989,118 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Subject and body of every automated email. Variables such as {{user.name}} are filled in when the email is sent.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "transactional-emails".
  */
-export interface User {
+export interface TransactionalEmail {
   id: number;
-  name?: string | null;
+  subject: string;
+  /**
+   * Preview text shown next to the subject in most inboxes.
+   */
+  preheader?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  recipients?: {
+    /**
+     * Recipients of this email. Leave empty to use the defaults from email settings.
+     */
+    to?:
+      | {
+          email: string;
+          id?: string | null;
+        }[]
+      | null;
+    cc?:
+      | {
+          email: string;
+          id?: string | null;
+        }[]
+      | null;
+    bcc?:
+      | {
+          email: string;
+          id?: string | null;
+        }[]
+      | null;
+    replyTo?: string | null;
+  };
+  /**
+   * Input used by the preview and by test sends. Leave empty to use the sample defined in code.
+   */
+  sampleInput?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Required emails (password reset, verification) are always sent and cannot be disabled.
+   */
+  enabled?: boolean | null;
+  key: string;
+  label?: string | null;
+  description?: string | null;
+  trigger?: string | null;
+  group?: string | null;
+  audience?: ('user' | 'admin' | 'custom') | null;
+  required?: boolean | null;
+  inUse?: boolean | null;
+  variables?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  definitionHash?: string | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Every send attempt. Rows older than the retention period are purged.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-log".
+ */
+export interface EmailLog {
+  id: number;
+  key: string;
+  status: 'sent' | 'failed' | 'skipped' | 'queued';
+  to?: string | null;
+  cc?: string | null;
+  bcc?: string | null;
+  subject?: string | null;
+  reason?: string | null;
+  error?: string | null;
+  messageId?: string | null;
+  locale?: string | null;
+  isTest?: boolean | null;
+  durationMs?: number | null;
+  sentAt: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * The choices visitors see in the banner. Every tracker belongs to exactly one category.
@@ -736,6 +1431,118 @@ export interface ConsentAudit {
   createdAt: string;
 }
 /**
+ * Deferred and recurring work, executed by the Payload job queue.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduled-actions".
+ */
+export interface ScheduledAction {
+  id: number;
+  /**
+   * Registered actions: accounts.purge-unverified, billing.payment-reminder, billing.trial-reminder, emails.send, maintenance.prune-auth-records, organizations.expire-invitations
+   */
+  hook: string;
+  status: 'pending' | 'running' | 'complete' | 'failed' | 'canceled';
+  repeat: 'once' | 'interval' | 'cron';
+  /**
+   * Seconds between occurrences.
+   */
+  interval?: number | null;
+  /**
+   * Five fields: minute hour day-of-month month day-of-week.
+   */
+  cron?: string | null;
+  /**
+   * IANA time zone the cron expression is evaluated in. Default UTC.
+   */
+  tz?: string | null;
+  /**
+   * When the next occurrence is due. Leave empty to run as soon as possible.
+   */
+  scheduleAt?: string | null;
+  /**
+   * Plain JSON, at most 8192 bytes. Pass ids, not documents.
+   */
+  args?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  attempts?: number | null;
+  lastOutcome?: ('completed' | 'failed' | 'timeout' | 'lost' | 'skipped') | null;
+  group?: string | null;
+  /**
+   * 0–255, lower runs first.
+   */
+  priority?: number | null;
+  /**
+   * Payload job queue.
+   */
+  queue?: string | null;
+  /**
+   * Skip when an identical pending or running action exists.
+   */
+  unique?: boolean | null;
+  argsHash?: string | null;
+  uniqueKey?: string | null;
+  seriesKey?: string | null;
+  maxAttempts?: number | null;
+  runCount?: number | null;
+  consecutiveFailures?: number | null;
+  lastAttemptAt?: string | null;
+  completedAt?: string | null;
+  lastDurationMs?: number | null;
+  failureReason?: ('error' | 'timeout' | 'lost' | 'permanent' | 'handler-missing' | 'args-invalid') | null;
+  errorMessage?: string | null;
+  errorStack?: string | null;
+  note?: string | null;
+  claimToken?: string | null;
+  claimedUntil?: string | null;
+  jobId?: string | null;
+  stopAfterCurrent?: boolean | null;
+  source?: ('code' | 'admin' | 'series') | null;
+  createdBy?: string | null;
+  logs?: {
+    docs?: (number | ScheduledActionLog)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduled-action-logs".
+ */
+export interface ScheduledActionLog {
+  id: number;
+  action: number | ScheduledAction;
+  event:
+    | 'scheduled'
+    | 'dispatched'
+    | 'started'
+    | 'completed'
+    | 'skipped'
+    | 'failed'
+    | 'retry'
+    | 'timeout'
+    | 'lost'
+    | 'canceled'
+    | 'rescheduled'
+    | 'rearmed'
+    | 'note';
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  attempt?: number | null;
+  durationMs?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -804,7 +1611,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'consentPurgeRecords';
+        taskSlug: 'inline' | 'consentPurgeRecords' | 'scheduler-run' | 'scheduler-tick';
         taskID: string;
         input?:
           | {
@@ -837,10 +1644,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'consentPurgeRecords') | null;
+  taskSlug?: ('inline' | 'consentPurgeRecords' | 'scheduler-run' | 'scheduler-tick') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -851,6 +1667,54 @@ export interface PayloadJob {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null)
+    | ({
+        relationTo: 'sessions';
+        value: number | Session;
+      } | null)
+    | ({
+        relationTo: 'accounts';
+        value: number | Account;
+      } | null)
+    | ({
+        relationTo: 'verifications';
+        value: number | Verification;
+      } | null)
+    | ({
+        relationTo: 'apiKeys';
+        value: number | ApiKey;
+      } | null)
+    | ({
+        relationTo: 'twoFactors';
+        value: number | TwoFactor;
+      } | null)
+    | ({
+        relationTo: 'passkeys';
+        value: number | Passkey;
+      } | null)
+    | ({
+        relationTo: 'organizations';
+        value: number | Organization;
+      } | null)
+    | ({
+        relationTo: 'members';
+        value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'invitations';
+        value: number | Invitation;
+      } | null)
+    | ({
+        relationTo: 'subscriptions';
+        value: number | Subscription;
+      } | null)
+    | ({
+        relationTo: 'admin-invitations';
+        value: number | AdminInvitation;
+      } | null)
     | ({
         relationTo: 'products';
         value: number | Product;
@@ -880,8 +1744,12 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'transactional-emails';
+        value: number | TransactionalEmail;
+      } | null)
+    | ({
+        relationTo: 'email-log';
+        value: number | EmailLog;
       } | null)
     | ({
         relationTo: 'consent-categories';
@@ -948,6 +1816,214 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  onboardedAt?: T;
+  name?: T;
+  email?: T;
+  emailVerified?: T;
+  image?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  role?: T;
+  banned?: T;
+  banReason?: T;
+  banExpires?: T;
+  twoFactorEnabled?: T;
+  stripeCustomerId?: T;
+  account?: T;
+  session?: T;
+  tenants?:
+    | T
+    | {
+        tenant?: T;
+        role?: T;
+        id?: T;
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sessions_select".
+ */
+export interface SessionsSelect<T extends boolean = true> {
+  expiresAt?: T;
+  token?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  user?: T;
+  impersonatedBy?: T;
+  activeOrganization?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accounts_select".
+ */
+export interface AccountsSelect<T extends boolean = true> {
+  issuer?: T;
+  accountId?: T;
+  providerId?: T;
+  user?: T;
+  accessToken?: T;
+  refreshToken?: T;
+  idToken?: T;
+  accessTokenExpiresAt?: T;
+  refreshTokenExpiresAt?: T;
+  scope?: T;
+  password?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verifications_select".
+ */
+export interface VerificationsSelect<T extends boolean = true> {
+  identifier?: T;
+  value?: T;
+  expiresAt?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "apiKeys_select".
+ */
+export interface ApiKeysSelect<T extends boolean = true> {
+  configId?: T;
+  name?: T;
+  start?: T;
+  referenceId?: T;
+  prefix?: T;
+  key?: T;
+  refillInterval?: T;
+  refillAmount?: T;
+  lastRefillAt?: T;
+  enabled?: T;
+  rateLimitEnabled?: T;
+  rateLimitTimeWindow?: T;
+  rateLimitMax?: T;
+  requestCount?: T;
+  remaining?: T;
+  lastRequest?: T;
+  expiresAt?: T;
+  createdAt?: T;
+  updatedAt?: T;
+  permissions?: T;
+  metadata?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "twoFactors_select".
+ */
+export interface TwoFactorsSelect<T extends boolean = true> {
+  secret?: T;
+  backupCodes?: T;
+  user?: T;
+  verified?: T;
+  failedVerificationCount?: T;
+  lockedUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys_select".
+ */
+export interface PasskeysSelect<T extends boolean = true> {
+  name?: T;
+  publicKey?: T;
+  user?: T;
+  credentialId?: T;
+  counter?: T;
+  deviceType?: T;
+  backedUp?: T;
+  transports?: T;
+  createdAt?: T;
+  aaguid?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "organizations_select".
+ */
+export interface OrganizationsSelect<T extends boolean = true> {
+  onboardedAt?: T;
+  name?: T;
+  slug?: T;
+  logo?: T;
+  createdAt?: T;
+  metadata?: T;
+  stripeCustomerId?: T;
+  member?: T;
+  invitation?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "members_select".
+ */
+export interface MembersSelect<T extends boolean = true> {
+  organization?: T;
+  user?: T;
+  role?: T;
+  createdAt?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "invitations_select".
+ */
+export interface InvitationsSelect<T extends boolean = true> {
+  organization?: T;
+  email?: T;
+  role?: T;
+  status?: T;
+  expiresAt?: T;
+  createdAt?: T;
+  inviter?: T;
+  updatedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscriptions_select".
+ */
+export interface SubscriptionsSelect<T extends boolean = true> {
+  plan?: T;
+  referenceId?: T;
+  stripeCustomerId?: T;
+  stripeSubscriptionId?: T;
+  status?: T;
+  periodStart?: T;
+  periodEnd?: T;
+  trialStart?: T;
+  trialEnd?: T;
+  cancelAtPeriodEnd?: T;
+  cancelAt?: T;
+  canceledAt?: T;
+  endedAt?: T;
+  seats?: T;
+  billingInterval?: T;
+  stripeScheduleId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "admin-invitations_select".
+ */
+export interface AdminInvitationsSelect<T extends boolean = true> {
+  role?: T;
+  token?: T;
+  expiresAt?: T;
+  url?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1108,27 +2184,71 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "transactional-emails_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+export interface TransactionalEmailsSelect<T extends boolean = true> {
+  subject?: T;
+  preheader?: T;
+  body?: T;
+  recipients?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
+        to?:
+          | T
+          | {
+              email?: T;
+              id?: T;
+            };
+        cc?:
+          | T
+          | {
+              email?: T;
+              id?: T;
+            };
+        bcc?:
+          | T
+          | {
+              email?: T;
+              id?: T;
+            };
+        replyTo?: T;
       };
+  sampleInput?: T;
+  enabled?: T;
+  key?: T;
+  label?: T;
+  description?: T;
+  trigger?: T;
+  group?: T;
+  audience?: T;
+  required?: T;
+  inUse?: T;
+  variables?: T;
+  definitionHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-log_select".
+ */
+export interface EmailLogSelect<T extends boolean = true> {
+  key?: T;
+  status?: T;
+  to?: T;
+  cc?: T;
+  bcc?: T;
+  subject?: T;
+  reason?: T;
+  error?: T;
+  messageId?: T;
+  locale?: T;
+  isTest?: T;
+  durationMs?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1296,6 +2416,62 @@ export interface ConsentAuditsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduled-actions_select".
+ */
+export interface ScheduledActionsSelect<T extends boolean = true> {
+  hook?: T;
+  status?: T;
+  repeat?: T;
+  interval?: T;
+  cron?: T;
+  tz?: T;
+  scheduleAt?: T;
+  args?: T;
+  attempts?: T;
+  lastOutcome?: T;
+  group?: T;
+  priority?: T;
+  queue?: T;
+  unique?: T;
+  argsHash?: T;
+  uniqueKey?: T;
+  seriesKey?: T;
+  maxAttempts?: T;
+  runCount?: T;
+  consecutiveFailures?: T;
+  lastAttemptAt?: T;
+  completedAt?: T;
+  lastDurationMs?: T;
+  failureReason?: T;
+  errorMessage?: T;
+  errorStack?: T;
+  note?: T;
+  claimToken?: T;
+  claimedUntil?: T;
+  jobId?: T;
+  stopAfterCurrent?: T;
+  source?: T;
+  createdBy?: T;
+  logs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduled-action-logs_select".
+ */
+export interface ScheduledActionLogsSelect<T extends boolean = true> {
+  action?: T;
+  event?: T;
+  level?: T;
+  message?: T;
+  attempt?: T;
+  durationMs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1330,6 +2506,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1364,6 +2541,64 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Applies to every automated email. The design itself comes from the template.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-settings".
+ */
+export interface EmailSetting {
+  id: number;
+  /**
+   * Defaults to the address configured on the email adapter.
+   */
+  from?: {
+    name?: string | null;
+    address?: string | null;
+  };
+  replyTo?: string | null;
+  /**
+   * Who receives emails addressed to administrators.
+   */
+  adminRecipients?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Prefilled in the "Send test" field of every email.
+   */
+  testRecipient?: string | null;
+  /**
+   * Available in every email as {{site.name}}.
+   */
+  siteName?: string | null;
+  /**
+   * Available in every email as {{site.url}}. Defaults to the server URL.
+   */
+  siteUrl?: string | null;
+  /**
+   * Shown under the body of every email — company address, an unsubscribe note, a legal line.
+   */
+  footer?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * Banner behaviour, jurisdictions and recording. Cookie categories and the scripts they gate are managed in their own collections.
@@ -1576,6 +2811,74 @@ export interface ConsentSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduler-status".
+ */
+export interface SchedulerStatus {
+  id: number;
+  lastTickAt?: string | null;
+  lastSweepAt?: string | null;
+  lastPurgeAt?: string | null;
+  lastRun?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  runLockToken?: string | null;
+  runLockUntil?: string | null;
+  runLockUser?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: number;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-settings_select".
+ */
+export interface EmailSettingsSelect<T extends boolean = true> {
+  from?:
+    | T
+    | {
+        name?: T;
+        address?: T;
+      };
+  replyTo?: T;
+  adminRecipients?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
+  testRecipient?: T;
+  siteName?: T;
+  siteUrl?: T;
+  footer?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "consent-settings_select".
  */
 export interface ConsentSettingsSelect<T extends boolean = true> {
@@ -1709,6 +3012,32 @@ export interface ConsentSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduler-status_select".
+ */
+export interface SchedulerStatusSelect<T extends boolean = true> {
+  lastTickAt?: T;
+  lastSweepAt?: T;
+  lastPurgeAt?: T;
+  lastRun?: T;
+  runLockToken?: T;
+  runLockUntil?: T;
+  runLockUser?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -1727,6 +3056,1006 @@ export interface TaskConsentPurgeRecords {
     deleted?: number | null;
     cutoff?: string | null;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskScheduler-run".
+ */
+export interface TaskSchedulerRun {
+  input: {
+    actionId: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskScheduler-tick".
+ */
+export interface TaskSchedulerTick {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "email-verification"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailEmailVerification".
+ */
+export interface EmailEmailVerification {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * The link the button points at
+     */
+    url: string;
+    /**
+     * How long the link stays valid, in minutes
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * The action link
+     */
+    url: string;
+    /**
+     * Validity window in minutes
+     */
+    'expires.in': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "magic-link"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailMagicLink".
+ */
+export interface EmailMagicLink {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * The link the button points at
+     */
+    url: string;
+    /**
+     * How long the link stays valid, in minutes
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * The action link
+     */
+    url: string;
+    /**
+     * Validity window in minutes
+     */
+    'expires.in': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "password-reset"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailPasswordReset".
+ */
+export interface EmailPasswordReset {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * The link the button points at
+     */
+    url: string;
+    /**
+     * How long the link stays valid, in minutes
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * The action link
+     */
+    url: string;
+    /**
+     * Validity window in minutes
+     */
+    'expires.in': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "password-changed"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailPasswordChanged".
+ */
+export interface EmailPasswordChanged {
+  input: {
+    email: string;
+    changedAt: string;
+  };
+  variables: {
+    /**
+     * The account the password belongs to
+     */
+    email: string;
+    /**
+     * When it changed
+     */
+    changedAt: Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "two-factor-code"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailTwoFactorCode".
+ */
+export interface EmailTwoFactorCode {
+  input: {
+    email: string;
+    code: string;
+    /**
+     * Validity in minutes
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    email: string;
+    /**
+     * The one-time code
+     */
+    code: string;
+    /**
+     * Validity in minutes
+     */
+    'expires.in': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "admin-invite"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailAdminInvite".
+ */
+export interface EmailAdminInvite {
+  input: {
+    email: string;
+    url: string;
+    /**
+     * Validity in hours
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    email: string;
+    /**
+     * Invitation link
+     */
+    url: string;
+    /**
+     * Validity in hours
+     */
+    'expires.hours': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "welcome"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailWelcome".
+ */
+export interface EmailWelcome {
+  input: {
+    user: number | User;
+  };
+  variables: {
+    /**
+     * Display name, falling back to the address
+     */
+    'user.name': string;
+    'user.email': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "email-change-confirmation"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailEmailChangeConfirmation".
+ */
+export interface EmailEmailChangeConfirmation {
+  input: {
+    currentEmail: string;
+    newEmail: string;
+    url: string;
+    /**
+     * Validity in minutes
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    /**
+     * Address on the account today
+     */
+    'email.current': string;
+    /**
+     * Address being moved to
+     */
+    'email.new': string;
+    /**
+     * Confirmation link
+     */
+    url: string;
+    /**
+     * Validity in minutes
+     */
+    'expires.in': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "email-changed"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailEmailChanged".
+ */
+export interface EmailEmailChanged {
+  input: {
+    previousEmail: string;
+    newEmail: string;
+    changedAt: string;
+  };
+  variables: {
+    /**
+     * Address that was replaced
+     */
+    'email.previous': string;
+    /**
+     * Address now on the account
+     */
+    'email.new': string;
+    /**
+     * When it changed
+     */
+    changedAt: Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "account-deletion-confirmation"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailAccountDeletionConfirmation".
+ */
+export interface EmailAccountDeletionConfirmation {
+  input: {
+    email: string;
+    url: string;
+    /**
+     * Validity in hours
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    email: string;
+    /**
+     * Confirmation link
+     */
+    url: string;
+    /**
+     * Validity in hours
+     */
+    'expires.hours': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "account-deleted"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailAccountDeleted".
+ */
+export interface EmailAccountDeleted {
+  input: {
+    email: string;
+    name?: string | null;
+    deletedAt: string;
+  };
+  variables: {
+    email: string;
+    /**
+     * Display name at the time of deletion
+     */
+    name: string;
+    /**
+     * When the account was removed
+     */
+    deletedAt: Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "organization-invitation"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailOrganizationInvitation".
+ */
+export interface EmailOrganizationInvitation {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * Their display name
+     */
+    name?: string | null;
+    organizationName: string;
+    url: string;
+    role?: string | null;
+    inviterName?: string | null;
+    inviterEmail?: string | null;
+    /**
+     * Validity in hours
+     */
+    expiresIn?: number | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * Recipient name, falling back to the address
+     */
+    name: string;
+    /**
+     * Organization the message is about
+     */
+    'organization.name': string;
+    /**
+     * Link that accepts the invitation
+     */
+    url: string;
+    /**
+     * Role they are invited as
+     */
+    role: string;
+    /**
+     * Who sent it, falling back to their address or "Someone"
+     */
+    'inviter.name': string;
+    'inviter.email': string;
+    /**
+     * Validity in hours
+     */
+    'expires.hours': number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "organization-member-joined"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailOrganizationMemberJoined".
+ */
+export interface EmailOrganizationMemberJoined {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * Their display name
+     */
+    name?: string | null;
+    organizationName: string;
+    role?: string | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * Recipient name, falling back to the address
+     */
+    name: string;
+    /**
+     * Organization the message is about
+     */
+    'organization.name': string;
+    /**
+     * Role they joined as
+     */
+    role: string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "organization-invitation-accepted"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailOrganizationInvitationAccepted".
+ */
+export interface EmailOrganizationInvitationAccepted {
+  input: {
+    /**
+     * The inviter
+     */
+    email: string;
+    organizationName: string;
+    memberName?: string | null;
+    memberEmail: string;
+    role?: string | null;
+  };
+  variables: {
+    /**
+     * The inviter, who receives this
+     */
+    email: string;
+    'organization.name': string;
+    /**
+     * Who accepted, falling back to their address
+     */
+    'member.name': string;
+    'member.email': string;
+    role: string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "organization-role-changed"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailOrganizationRoleChanged".
+ */
+export interface EmailOrganizationRoleChanged {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * Their display name
+     */
+    name?: string | null;
+    organizationName: string;
+    role: string;
+    previousRole?: string | null;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * Recipient name, falling back to the address
+     */
+    name: string;
+    /**
+     * Organization the message is about
+     */
+    'organization.name': string;
+    /**
+     * The new role
+     */
+    role: string;
+    /**
+     * The role before the change
+     */
+    'role.previous': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "organization-member-removed"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailOrganizationMemberRemoved".
+ */
+export interface EmailOrganizationMemberRemoved {
+  input: {
+    /**
+     * Who the message goes to
+     */
+    email: string;
+    /**
+     * Their display name
+     */
+    name?: string | null;
+    organizationName: string;
+  };
+  variables: {
+    /**
+     * Recipient address
+     */
+    email: string;
+    /**
+     * Recipient name, falling back to the address
+     */
+    name: string;
+    /**
+     * Organization the message is about
+     */
+    'organization.name': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "subscription-started"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSubscriptionStarted".
+ */
+export interface EmailSubscriptionStarted {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    /**
+     * Formatted price, e.g. $29.00
+     */
+    price?: string | null;
+    /**
+     * month, year or one-time
+     */
+    interval?: string | null;
+    periodEnd?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * Formatted price
+     */
+    'plan.price': string;
+    'plan.interval': string;
+    /**
+     * When the current period ends
+     */
+    'period.end': Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "subscription-updated"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSubscriptionUpdated".
+ */
+export interface EmailSubscriptionUpdated {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    previousPlanName?: string | null;
+    price?: string | null;
+    interval?: string | null;
+    periodEnd?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * The plan before the change
+     */
+    'plan.previous': string;
+    'plan.price': string;
+    'plan.interval': string;
+    'period.end': Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "subscription-canceled"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSubscriptionCanceled".
+ */
+export interface EmailSubscriptionCanceled {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    accessUntil?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * Last day of paid access
+     */
+    'access.until': Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "subscription-ended"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailSubscriptionEnded".
+ */
+export interface EmailSubscriptionEnded {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    endedAt?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * When access stopped
+     */
+    endedAt: Date | string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "trial-ending"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailTrialEnding".
+ */
+export interface EmailTrialEnding {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    trialEndsAt?: string | null;
+    price?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * When the trial finishes
+     */
+    'trial.endsAt': Date | string;
+    'plan.price': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "trial-expired"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailTrialExpired".
+ */
+export interface EmailTrialExpired {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "payment-succeeded"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailPaymentSucceeded".
+ */
+export interface EmailPaymentSucceeded {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    /**
+     * Formatted amount charged
+     */
+    amount: string;
+    paidAt?: string | null;
+    /**
+     * Stripe hosted invoice page
+     */
+    invoiceUrl?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * Formatted amount charged
+     */
+    amount: string;
+    paidAt: Date | string;
+    /**
+     * Stripe hosted invoice
+     */
+    'invoice.url': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-emails for "payment-failed"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailPaymentFailed".
+ */
+export interface EmailPaymentFailed {
+  input: {
+    /**
+     * Billing contact
+     */
+    email: string;
+    /**
+     * User or organization the subscription belongs to
+     */
+    accountName?: string | null;
+    planName: string;
+    amount: string;
+    attemptedAt?: string | null;
+    nextAttemptAt?: string | null;
+    invoiceUrl?: string | null;
+  };
+  variables: {
+    /**
+     * Billing contact
+     */
+    'account.email': string;
+    /**
+     * User or organization name
+     */
+    'account.name': string;
+    /**
+     * Plan the subscription is on
+     */
+    'plan.name': string;
+    /**
+     * Formatted amount that failed
+     */
+    amount: string;
+    attemptedAt: Date | string;
+    /**
+     * When Stripe retries, if it will
+     */
+    nextAttemptAt: Date | string;
+    /**
+     * Where to pay it
+     */
+    'invoice.url': string;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "maintenance.prune-auth-records"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionMaintenancePruneAuthRecords".
+ */
+export interface ScheduledActionMaintenancePruneAuthRecords {
+  input: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "accounts.purge-unverified"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionAccountsPurgeUnverified".
+ */
+export interface ScheduledActionAccountsPurgeUnverified {
+  input: {
+    /**
+     * Only accounts created at least this many days ago are deleted.
+     */
+    olderThanDays: number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "organizations.expire-invitations"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionOrganizationsExpireInvitations".
+ */
+export interface ScheduledActionOrganizationsExpireInvitations {
+  input: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "billing.trial-reminder"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionBillingTrialReminder".
+ */
+export interface ScheduledActionBillingTrialReminder {
+  input: {
+    referenceId: string;
+    plan: string;
+    trialEnd?: string | null;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "billing.payment-reminder"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionBillingPaymentReminder".
+ */
+export interface ScheduledActionBillingPaymentReminder {
+  input: {
+    invoiceId: string;
+    email: string;
+    amount: string;
+    planName: string;
+    accountName?: string | null;
+    invoiceUrl?: string | null;
+    notice: number;
+  };
+}
+/**
+ * Generated by @payload-solutions/plugin-action-scheduler for "emails.send"
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ScheduledActionEmailsSend".
+ */
+export interface ScheduledActionEmailsSend {
+  input: {
+    /**
+     * Slug of the email, as listed under Emails in the admin.
+     */
+    slug: string;
+    /**
+     * Recipient. Leave empty to let the email definition decide.
+     */
+    to?: string | null;
+    /**
+     * The input the email expects, as JSON — ids and strings, not documents.
+     */
+    input?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "EmailButtonBlock".
+ */
+export interface EmailButtonBlock {
+  label: string;
+  /**
+   * A full URL or a variable such as {{url}}.
+   */
+  url: string;
+  align?: ('left' | 'center') | null;
+  /**
+   * Repeats the URL as plain text under the button, in smaller type. Some clients strip links, and some readers forward the message as text.
+   */
+  fallback?: boolean | null;
+  /**
+   * Leave empty to show the link on its own.
+   */
+  fallbackText?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'button';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

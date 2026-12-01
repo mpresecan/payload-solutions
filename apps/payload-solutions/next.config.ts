@@ -1,4 +1,5 @@
 import { withPayload } from '@payloadcms/next/withPayload'
+import { withSentryConfig } from '@sentry/nextjs'
 import { createMDX } from 'fumadocs-mdx/next'
 import type { NextConfig } from 'next'
 
@@ -28,4 +29,25 @@ const withMDX = createMDX({
   macro: { include: ['**/src/lib/source.ts'] },
 })
 
-export default withMDX(withPayload(nextConfig, { devBundleServerPackages: false }))
+const config = withMDX(withPayload(nextConfig, { devBundleServerPackages: false }))
+
+/**
+ * Error monitoring (Payload Stack observability). Source maps and client instrumentation are a
+ * build-time concern: without the Sentry project coordinates the wrapper is skipped entirely and
+ * the build is untouched. Reporting itself only needs SENTRY_DSN (src/instrumentation.ts).
+ */
+const withObservability = (nextConfig: NextConfig): NextConfig =>
+  process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
+    ? withSentryConfig(nextConfig, {
+        org: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        authToken: process.env.SENTRY_AUTH_TOKEN,
+        silent: !process.env.CI,
+        widenClientFileUpload: true,
+        // Serves the browser SDK's requests from the site's own origin, so ad blockers stop eating them.
+        tunnelRoute: '/monitoring',
+        disableLogger: true,
+      })
+    : nextConfig
+
+export default withObservability(config)
