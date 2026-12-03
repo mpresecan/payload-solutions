@@ -199,14 +199,20 @@ export const betterAuthOptions: BetterAuthOptions = {
     disableSignUp: !stack.auth.allowSignUp,
     // Editors who had a Payload login before the site moved to Better Auth keep their password.
     password: { verify: verifyPassword },
-    sendResetPassword: async ({ user, url }) => {
-      const payload = await payloadClient()
-      await (await mail()).resetPassword(payload, user.email, url)
-    },
-    onPasswordReset: async ({ user }) => {
-      const payload = await payloadClient()
-      await (await mail()).passwordChanged(payload, user.email)
-    },
+    // Only when passwords exist. Without a sender Better Auth refuses reset requests, so a
+    // GitHub-only site cannot be made to email reset links or grow password accounts.
+    ...(stack.features.emailPassword
+      ? {
+          sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {
+            const payload = await payloadClient()
+            await (await mail()).resetPassword(payload, user.email, url)
+          },
+          onPasswordReset: async ({ user }: { user: { email: string } }) => {
+            const payload = await payloadClient()
+            await (await mail()).passwordChanged(payload, user.email)
+          },
+        }
+      : {}),
   },
 
   emailVerification: {

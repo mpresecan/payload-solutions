@@ -72,11 +72,6 @@ export interface Config {
     accounts: Account;
     verifications: Verification;
     apiKeys: ApiKey;
-    twoFactors: TwoFactor;
-    passkeys: Passkey;
-    organizations: Organization;
-    members: Member;
-    invitations: Invitation;
     subscriptions: Subscription;
     'admin-invitations': AdminInvitation;
     products: Product;
@@ -107,10 +102,6 @@ export interface Config {
       account: 'accounts';
       session: 'sessions';
     };
-    organizations: {
-      member: 'members';
-      invitation: 'invitations';
-    };
     'scheduled-actions': {
       logs: 'scheduled-action-logs';
     };
@@ -121,11 +112,6 @@ export interface Config {
     accounts: AccountsSelect<false> | AccountsSelect<true>;
     verifications: VerificationsSelect<false> | VerificationsSelect<true>;
     apiKeys: ApiKeysSelect<false> | ApiKeysSelect<true>;
-    twoFactors: TwoFactorsSelect<false> | TwoFactorsSelect<true>;
-    passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
-    organizations: OrganizationsSelect<false> | OrganizationsSelect<true>;
-    members: MembersSelect<false> | MembersSelect<true>;
-    invitations: InvitationsSelect<false> | InvitationsSelect<true>;
     subscriptions: SubscriptionsSelect<false> | SubscriptionsSelect<true>;
     'admin-invitations': AdminInvitationsSelect<false> | AdminInvitationsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
@@ -189,21 +175,12 @@ export interface Config {
    */
   emails: {
     'email-verification': EmailEmailVerification;
-    'magic-link': EmailMagicLink;
-    'password-reset': EmailPasswordReset;
-    'password-changed': EmailPasswordChanged;
-    'two-factor-code': EmailTwoFactorCode;
     'admin-invite': EmailAdminInvite;
     welcome: EmailWelcome;
     'email-change-confirmation': EmailEmailChangeConfirmation;
     'email-changed': EmailEmailChanged;
     'account-deletion-confirmation': EmailAccountDeletionConfirmation;
     'account-deleted': EmailAccountDeleted;
-    'organization-invitation': EmailOrganizationInvitation;
-    'organization-member-joined': EmailOrganizationMemberJoined;
-    'organization-invitation-accepted': EmailOrganizationInvitationAccepted;
-    'organization-role-changed': EmailOrganizationRoleChanged;
-    'organization-member-removed': EmailOrganizationMemberRemoved;
     'subscription-started': EmailSubscriptionStarted;
     'subscription-updated': EmailSubscriptionUpdated;
     'subscription-canceled': EmailSubscriptionCanceled;
@@ -219,7 +196,6 @@ export interface Config {
   scheduledActions: {
     'maintenance.prune-auth-records': ScheduledActionMaintenancePruneAuthRecords;
     'accounts.purge-unverified': ScheduledActionAccountsPurgeUnverified;
-    'organizations.expire-invitations': ScheduledActionOrganizationsExpireInvitations;
     'billing.trial-reminder': ScheduledActionBillingTrialReminder;
     'billing.payment-reminder': ScheduledActionBillingPaymentReminder;
     'emails.send': ScheduledActionEmailsSend;
@@ -288,10 +264,6 @@ export interface User {
    */
   banExpires?: string | null;
   /**
-   * Whether the user has two factor authentication enabled
-   */
-  twoFactorEnabled?: boolean | null;
-  /**
    * The Stripe customer ID of the user
    */
   stripeCustomerId?: string | null;
@@ -305,16 +277,6 @@ export interface User {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  tenants?:
-    | {
-        tenant: number | Organization;
-        /**
-         * Mirrors the Better Auth membership role.
-         */
-        role?: string | null;
-        id?: string | null;
-      }[]
-    | null;
   collection: 'users';
 }
 /**
@@ -403,110 +365,6 @@ export interface Session {
    * The admin who is impersonating this session
    */
   impersonatedBy?: (number | null) | User;
-  /**
-   * The currently active organization for the session
-   */
-  activeOrganization?: (number | null) | Organization;
-}
-/**
- * Organizations are groups of users that share access to certain resources.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations".
- */
-export interface Organization {
-  id: number;
-  /**
-   * Set when the organization finished onboarding.
-   */
-  onboardedAt?: string | null;
-  /**
-   * The name of the organization.
-   */
-  name: string;
-  /**
-   * The slug of the organization.
-   */
-  slug: string;
-  /**
-   * The logo of the organization.
-   */
-  logo?: string | null;
-  createdAt: string;
-  /**
-   * Additional metadata for the organization.
-   */
-  metadata?: string | null;
-  stripeCustomerId?: string | null;
-  member?: {
-    docs?: (number | Member)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  invitation?: {
-    docs?: (number | Invitation)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-}
-/**
- * Members of an organization.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "members".
- */
-export interface Member {
-  id: number;
-  /**
-   * The organization that the member belongs to.
-   */
-  organization: number | Organization;
-  /**
-   * The user that is a member of the organization.
-   */
-  user: number | User;
-  /**
-   * The role of the member in the organization.
-   */
-  role: string;
-  createdAt: string;
-  updatedAt: string;
-}
-/**
- * Invitations to join an organization
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "invitations".
- */
-export interface Invitation {
-  id: number;
-  /**
-   * The organization that the user is being invited to.
-   */
-  organization: number | Organization;
-  /**
-   * The email of the user being invited.
-   */
-  email: string;
-  /**
-   * The role of the user being invited.
-   */
-  role?: string | null;
-  /**
-   * The status of the invitation.
-   */
-  status: string;
-  /**
-   * The date and time when the invitation will expire.
-   */
-  expiresAt: string;
-  createdAt: string;
-  /**
-   * The user who invited the user.
-   */
-  inviter: number | User;
-  updatedAt: string;
 }
 /**
  * Verifications are used to verify authentication requests
@@ -614,76 +472,6 @@ export interface ApiKey {
    * Any additional metadata you want to store with the key.
    */
   metadata?: string | null;
-}
-/**
- * Two factor authentication secrets
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "twoFactors".
- */
-export interface TwoFactor {
-  id: number;
-  /**
-   * The secret used to generate the TOTP code.
-   */
-  secret: string;
-  /**
-   * The backup codes used to recover access to the account if the user loses access to their phone or email
-   */
-  backupCodes: string;
-  /**
-   * The user that the two factor authentication secret belongs to
-   */
-  user: number | User;
-  verified?: boolean | null;
-  failedVerificationCount?: number | null;
-  lockedUntil?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Passkeys are used to authenticate users
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "passkeys".
- */
-export interface Passkey {
-  id: number;
-  /**
-   * The name of the passkey
-   */
-  name?: string | null;
-  /**
-   * The public key of the passkey
-   */
-  publicKey: string;
-  /**
-   * The user that the passkey belongs to
-   */
-  user: number | User;
-  /**
-   * The unique identifier of the registered credential
-   */
-  credentialId: string;
-  /**
-   * The counter of the passkey
-   */
-  counter: number;
-  /**
-   * The type of device used to register the passkey
-   */
-  deviceType: string;
-  /**
-   * Whether the passkey is backed up
-   */
-  backedUp: boolean;
-  /**
-   * The transports used to register the passkey
-   */
-  transports: string;
-  createdAt: string;
-  aaguid?: string | null;
-  updatedAt: string;
 }
 /**
  * Subscriptions are used to manage the subscriptions of the users
@@ -1439,7 +1227,7 @@ export interface ConsentAudit {
 export interface ScheduledAction {
   id: number;
   /**
-   * Registered actions: accounts.purge-unverified, billing.payment-reminder, billing.trial-reminder, emails.send, maintenance.prune-auth-records, organizations.expire-invitations
+   * Registered actions: accounts.purge-unverified, billing.payment-reminder, billing.trial-reminder, emails.send, maintenance.prune-auth-records
    */
   hook: string;
   status: 'pending' | 'running' | 'complete' | 'failed' | 'canceled';
@@ -1688,26 +1476,6 @@ export interface PayloadLockedDocument {
         value: number | ApiKey;
       } | null)
     | ({
-        relationTo: 'twoFactors';
-        value: number | TwoFactor;
-      } | null)
-    | ({
-        relationTo: 'passkeys';
-        value: number | Passkey;
-      } | null)
-    | ({
-        relationTo: 'organizations';
-        value: number | Organization;
-      } | null)
-    | ({
-        relationTo: 'members';
-        value: number | Member;
-      } | null)
-    | ({
-        relationTo: 'invitations';
-        value: number | Invitation;
-      } | null)
-    | ({
         relationTo: 'subscriptions';
         value: number | Subscription;
       } | null)
@@ -1833,17 +1601,9 @@ export interface UsersSelect<T extends boolean = true> {
   banned?: T;
   banReason?: T;
   banExpires?: T;
-  twoFactorEnabled?: T;
   stripeCustomerId?: T;
   account?: T;
   session?: T;
-  tenants?:
-    | T
-    | {
-        tenant?: T;
-        role?: T;
-        id?: T;
-      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1858,7 +1618,6 @@ export interface SessionsSelect<T extends boolean = true> {
   userAgent?: T;
   user?: T;
   impersonatedBy?: T;
-  activeOrganization?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1916,78 +1675,6 @@ export interface ApiKeysSelect<T extends boolean = true> {
   updatedAt?: T;
   permissions?: T;
   metadata?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "twoFactors_select".
- */
-export interface TwoFactorsSelect<T extends boolean = true> {
-  secret?: T;
-  backupCodes?: T;
-  user?: T;
-  verified?: T;
-  failedVerificationCount?: T;
-  lockedUntil?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "passkeys_select".
- */
-export interface PasskeysSelect<T extends boolean = true> {
-  name?: T;
-  publicKey?: T;
-  user?: T;
-  credentialId?: T;
-  counter?: T;
-  deviceType?: T;
-  backedUp?: T;
-  transports?: T;
-  createdAt?: T;
-  aaguid?: T;
-  updatedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "organizations_select".
- */
-export interface OrganizationsSelect<T extends boolean = true> {
-  onboardedAt?: T;
-  name?: T;
-  slug?: T;
-  logo?: T;
-  createdAt?: T;
-  metadata?: T;
-  stripeCustomerId?: T;
-  member?: T;
-  invitation?: T;
-  updatedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "members_select".
- */
-export interface MembersSelect<T extends boolean = true> {
-  organization?: T;
-  user?: T;
-  role?: T;
-  createdAt?: T;
-  updatedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "invitations_select".
- */
-export interface InvitationsSelect<T extends boolean = true> {
-  organization?: T;
-  email?: T;
-  role?: T;
-  status?: T;
-  expiresAt?: T;
-  createdAt?: T;
-  inviter?: T;
-  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3112,127 +2799,6 @@ export interface EmailEmailVerification {
   };
 }
 /**
- * Generated by @payload-solutions/plugin-emails for "magic-link"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailMagicLink".
- */
-export interface EmailMagicLink {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * The link the button points at
-     */
-    url: string;
-    /**
-     * How long the link stays valid, in minutes
-     */
-    expiresIn?: number | null;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * The action link
-     */
-    url: string;
-    /**
-     * Validity window in minutes
-     */
-    'expires.in': number;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "password-reset"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailPasswordReset".
- */
-export interface EmailPasswordReset {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * The link the button points at
-     */
-    url: string;
-    /**
-     * How long the link stays valid, in minutes
-     */
-    expiresIn?: number | null;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * The action link
-     */
-    url: string;
-    /**
-     * Validity window in minutes
-     */
-    'expires.in': number;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "password-changed"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailPasswordChanged".
- */
-export interface EmailPasswordChanged {
-  input: {
-    email: string;
-    changedAt: string;
-  };
-  variables: {
-    /**
-     * The account the password belongs to
-     */
-    email: string;
-    /**
-     * When it changed
-     */
-    changedAt: Date | string;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "two-factor-code"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailTwoFactorCode".
- */
-export interface EmailTwoFactorCode {
-  input: {
-    email: string;
-    code: string;
-    /**
-     * Validity in minutes
-     */
-    expiresIn?: number | null;
-  };
-  variables: {
-    email: string;
-    /**
-     * The one-time code
-     */
-    code: string;
-    /**
-     * Validity in minutes
-     */
-    'expires.in': number;
-  };
-}
-/**
  * Generated by @payload-solutions/plugin-emails for "admin-invite"
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3388,209 +2954,6 @@ export interface EmailAccountDeleted {
      * When the account was removed
      */
     deletedAt: Date | string;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "organization-invitation"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailOrganizationInvitation".
- */
-export interface EmailOrganizationInvitation {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * Their display name
-     */
-    name?: string | null;
-    organizationName: string;
-    url: string;
-    role?: string | null;
-    inviterName?: string | null;
-    inviterEmail?: string | null;
-    /**
-     * Validity in hours
-     */
-    expiresIn?: number | null;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * Recipient name, falling back to the address
-     */
-    name: string;
-    /**
-     * Organization the message is about
-     */
-    'organization.name': string;
-    /**
-     * Link that accepts the invitation
-     */
-    url: string;
-    /**
-     * Role they are invited as
-     */
-    role: string;
-    /**
-     * Who sent it, falling back to their address or "Someone"
-     */
-    'inviter.name': string;
-    'inviter.email': string;
-    /**
-     * Validity in hours
-     */
-    'expires.hours': number;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "organization-member-joined"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailOrganizationMemberJoined".
- */
-export interface EmailOrganizationMemberJoined {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * Their display name
-     */
-    name?: string | null;
-    organizationName: string;
-    role?: string | null;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * Recipient name, falling back to the address
-     */
-    name: string;
-    /**
-     * Organization the message is about
-     */
-    'organization.name': string;
-    /**
-     * Role they joined as
-     */
-    role: string;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "organization-invitation-accepted"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailOrganizationInvitationAccepted".
- */
-export interface EmailOrganizationInvitationAccepted {
-  input: {
-    /**
-     * The inviter
-     */
-    email: string;
-    organizationName: string;
-    memberName?: string | null;
-    memberEmail: string;
-    role?: string | null;
-  };
-  variables: {
-    /**
-     * The inviter, who receives this
-     */
-    email: string;
-    'organization.name': string;
-    /**
-     * Who accepted, falling back to their address
-     */
-    'member.name': string;
-    'member.email': string;
-    role: string;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "organization-role-changed"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailOrganizationRoleChanged".
- */
-export interface EmailOrganizationRoleChanged {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * Their display name
-     */
-    name?: string | null;
-    organizationName: string;
-    role: string;
-    previousRole?: string | null;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * Recipient name, falling back to the address
-     */
-    name: string;
-    /**
-     * Organization the message is about
-     */
-    'organization.name': string;
-    /**
-     * The new role
-     */
-    role: string;
-    /**
-     * The role before the change
-     */
-    'role.previous': string;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-emails for "organization-member-removed"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "EmailOrganizationMemberRemoved".
- */
-export interface EmailOrganizationMemberRemoved {
-  input: {
-    /**
-     * Who the message goes to
-     */
-    email: string;
-    /**
-     * Their display name
-     */
-    name?: string | null;
-    organizationName: string;
-  };
-  variables: {
-    /**
-     * Recipient address
-     */
-    email: string;
-    /**
-     * Recipient name, falling back to the address
-     */
-    name: string;
-    /**
-     * Organization the message is about
-     */
-    'organization.name': string;
   };
 }
 /**
@@ -3961,17 +3324,6 @@ export interface ScheduledActionAccountsPurgeUnverified {
      * Only accounts created at least this many days ago are deleted.
      */
     olderThanDays: number;
-  };
-}
-/**
- * Generated by @payload-solutions/plugin-action-scheduler for "organizations.expire-invitations"
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ScheduledActionOrganizationsExpireInvitations".
- */
-export interface ScheduledActionOrganizationsExpireInvitations {
-  input: {
-    [k: string]: unknown;
   };
 }
 /**

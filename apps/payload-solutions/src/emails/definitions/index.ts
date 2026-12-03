@@ -19,11 +19,9 @@ import * as organization from './organization'
  * `pnpm generate:types` to type its `input` at every call site.
  */
 export const emailDefinitions: EmailDefinition<any>[] = [
-  // Auth — Better Auth triggers these itself.
+  // Auth — Better Auth triggers these itself. Sign-in is GitHub only (stack.config.ts), so the
+  // magic-link, password and two-factor emails were removed with the methods that sent them.
   auth.emailVerification,
-  ...(stack.features.magicLink ? [auth.magicLink] : []),
-  ...(stack.features.emailPassword ? [auth.passwordReset, auth.passwordChanged] : []),
-  ...(stack.features.twoFactor ? [auth.twoFactorCode] : []),
   auth.adminInvite,
 
   // Account lifecycle.

@@ -19,7 +19,9 @@ const PATHS = new Set([
 type Params = { params: Promise<{ path: string }> }
 
 export function generateStaticParams() {
-  if (!stack.features.organizations) return []
+  // Never return an empty list: with no known params Next answers every URL under this segment
+  // with a 500 instead of rendering the page, which is what turns it into a 404 below.
+  if (!stack.features.organizations) return [{ path: 'settings' }]
   return [...PATHS].map((path) => ({ path }))
 }
 

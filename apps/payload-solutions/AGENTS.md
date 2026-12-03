@@ -21,8 +21,8 @@ repo. Before changing anything legal-adjacent:
 ## Accounts: this site is a Payload Stack instance
 
 Since 2026-12 payload.solutions runs the Payload Stack account layer on top of the marketing site:
-Better Auth (via `payload-auth`), organizations, Stripe billing, transactional emails and the
-action scheduler. `src/stack.config.ts` is the one file that describes it; `src/lib/env.ts`
+Better Auth (via `payload-auth`) with GitHub as the only sign-in method, Stripe billing per
+account, transactional emails and the action scheduler. Organizations are switched off. `src/stack.config.ts` is the one file that describes it; `src/lib/env.ts`
 validates the environment. The modules are the template's (`templates/payload-stack`), kept in the
 same places so fixes can be carried across in either direction.
 
@@ -35,6 +35,12 @@ same places so fixes can be carried across in either direction.
   log), must use `adminOnly` from `src/access`. Never use `authenticated` for site content. A new
   plugin's default access is usually "any signed-in user": pass it `adminOnly` explicitly and check
   its custom endpoints (see `src/emails/guard.ts`).
+- **GitHub only, no organizations.** `auth.methods` is empty and `auth.social` is `['github']`;
+  `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` are required at boot. A GitHub account is linked to
+  an existing user only when GitHub reports the address as verified; do not add `github` to
+  `trustedProviders`, which would let an unverified address take over an account. The
+  organization, passkey and two-factor tables are still in the database, unused (see the
+  `github_only` migration).
 - **Nothing is tenant-scoped yet.** `TENANT_SCOPED_COLLECTIONS` in `src/tenancy/cleanup.ts` is
   empty on purpose; site media is not a customer's. Pro licences will be the first entry.
 - **Create migrations with the Stripe keys set.** Without `STRIPE_SECRET_KEY` and
@@ -47,5 +53,6 @@ same places so fixes can be carried across in either direction.
 - **Billing is hidden until the keys exist.** `billingReady` (src/lib/env.ts) gates the sidebar
   links, the overview card and the post-onboarding redirect. The plan in `stack.config.ts` is a
   placeholder (amount 0) until pricing is decided.
-- **Editors' old passwords** still work through `src/lib/auth/legacy-password.ts`; see the
-  `stack_accounts` migration.
+- **Editors' old passwords** are still stored (`src/lib/auth/legacy-password.ts`, the
+  `stack_accounts` migration) but password sign-in is off; editors sign in with the GitHub account
+  whose verified primary email matches their user.
