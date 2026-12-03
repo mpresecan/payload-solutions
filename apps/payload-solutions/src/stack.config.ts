@@ -19,28 +19,30 @@ export default defineStack({
   url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3200',
   support: { email: 'hello@payload.solutions' },
 
+  // GitHub is the only way in. Pro is delivered through GitHub (repository access), so the GitHub
+  // identity is the customer identity: no passwords, magic links or passkeys to support.
+  // Needs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET; the app refuses to start without them.
   auth: {
-    methods: ['email-password', 'magic-link', 'passkey'],
-    social: [],
-    twoFactor: true,
+    methods: [],
+    social: ['github'],
+    twoFactor: false,
     requireEmailVerification: false,
     allowSignUp: true,
   },
 
+  // One account per person. The organization tables from the first Stack migration stay in the
+  // database, unused; drop them in a later migration once nothing can depend on them.
   organizations: {
-    enabled: true,
-    allowUserToCreate: true,
-    creatorRole: 'owner',
-    teams: false,
+    enabled: false,
   },
 
-  // Payload Stack Pro is bought by an organization, so a team shares one licence.
+  // Payload Stack Pro is bought by a person, on their own account.
   // The checkout and billing screens stay hidden until STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET
   // are set (src/lib/env.ts `billingReady`), so the plan below is not shown to anyone yet.
   // TODO(pricing): set the real price id, amount and interval before adding the Stripe keys.
   billing: {
     provider: 'stripe',
-    attachedTo: 'organization',
+    attachedTo: 'user',
     plans: [
       {
         id: 'pro',
@@ -54,7 +56,7 @@ export default defineStack({
             interval: 'year',
           },
         ],
-        features: ['Every Pro vertical', 'Updates while the licence is active', 'One licence for the whole organization'],
+        features: ['Every Pro vertical', 'Updates while the licence is active', 'Access through your GitHub account'],
         highlighted: true,
       },
     ],

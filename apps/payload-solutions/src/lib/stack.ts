@@ -67,12 +67,17 @@ const stackSchema = z.strictObject({
 
   auth: z
     .strictObject({
-      methods: z.array(z.enum(AUTH_METHODS)).min(1).default(['email-password']),
+      /** May be empty when `social` lists at least one provider: sign-in is then OAuth only. */
+      methods: z.array(z.enum(AUTH_METHODS)).default(['email-password']),
       social: z.array(z.enum(SOCIAL_PROVIDERS)).default([]),
       twoFactor: z.boolean().default(true),
       requireEmailVerification: z.boolean().default(false),
       /** Set false to make the app invite-only (admins create users in the Payload admin). */
       allowSignUp: z.boolean().default(true),
+    })
+    .refine((auth) => auth.methods.length > 0 || auth.social.length > 0, {
+      path: ['methods'],
+      message: 'list at least one sign-in method, or at least one provider under auth.social',
     })
     .prefault({}),
 
