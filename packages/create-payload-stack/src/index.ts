@@ -3,11 +3,18 @@ import pc from 'picocolors'
 
 import { helpText, parse } from './args'
 import { run } from './cli'
+import { runProCommand } from './pro-command'
 
 const require = createRequire(import.meta.url)
 const { version } = require('../package.json') as { version: string }
 
 async function main() {
+  // `create-payload-stack pro ...`: Payload Stack Pro for a project that already exists.
+  if (process.argv[2] === 'pro') {
+    process.exitCode = await runProCommand(process.argv.slice(3))
+    return
+  }
+
   let parsed: ReturnType<typeof parse>
   try {
     parsed = parse(process.argv.slice(2))

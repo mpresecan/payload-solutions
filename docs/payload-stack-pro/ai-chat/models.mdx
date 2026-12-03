@@ -1,0 +1,38 @@
+---
+title: Models and providers
+description: Define the models your users can choose, what each costs in credits, and add tools.
+---
+
+## Models
+
+Each entry in `models` is one choice in the picker.
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Your name for the model: a lowercase slug, stored on messages. Keep it stable; change `model` when the provider releases a new version. |
+| `provider` | `anthropic`, `openai`, `gateway` or `mock`. |
+| `model` | The provider's model name. For `gateway`, the gateway's `creator/model` form. |
+| `label`, `description` | What the picker shows. |
+| `credits.inputPer1k`, `credits.outputPer1k` | Credits charged per 1,000 input and output tokens. |
+| `maxOutputTokens` | Optional ceiling for this model. |
+| `capabilities` | `tools` (default on), `vision` (accepts images), `reasoning` (shows a thinking section). |
+
+Provider model names change often. Check the provider's current list before you ship, and set `credits` from the provider's current prices plus your margin.
+
+## Providers
+
+- **Anthropic and OpenAI** call the provider directly with your key.
+- **Gateway** uses the Vercel AI Gateway: one key, many providers, with the gateway's own billing.
+- **Mock** is built in. It streams a canned reply, calls the weather tool when the message mentions weather, and creates a document when asked to write one. It exists so that development, tests and CI need no key.
+
+## Tools
+
+Tools live in `src/verticals/ai-chat/lib/ai/tools/`. The vertical ships:
+
+- `getWeather`: an example of a tool that calls an external API and renders a custom card.
+- `createDocument`, `editDocument`, `updateDocument`: the artifact tools.
+- `requestSuggestions`: asks the model for edit suggestions on a document.
+
+To add your own, write a tool in that folder with the AI SDK's `tool()` helper, add its name to `AI_TOOLS` in `schema.ts`, register it in the chat route, and list it in `tools.enabled`. Token usage inside tools is metered like the reply itself.
+
+<ProCta />

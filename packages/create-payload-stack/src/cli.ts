@@ -20,6 +20,7 @@ import {
 import { RUNNER_CHOICES, RUNNER_KEYS, type RunnerKey } from './scheduler'
 import { STORAGE_ADAPTER_KEYS, STORAGE_CHOICES, STORAGE_KEYS, type StorageKey } from './storage'
 import { copyLocalTemplate, downloadTemplate } from './template'
+import { PRO_CHOICES, PRO_DOCS, PRO_KEYS, PRO_PROMPT, type ProChoice, installProVertical, parsePro, proRetryCommand } from './pro'
 import { detectPackageManager, installCommand, isDirectoryEmpty, runCommand, slugify } from './utils'
 
 const DOCS = 'https://payload.solutions/docs/payload-stack'
@@ -251,6 +252,25 @@ export async function run(flags: CliFlags, positionalName?: string) {
           }),
         ))
 
+  // 13. Payload Stack Pro. Last, because it is the one question about what the product is rather
+  // than how it is built. Off under --defaults: it needs a browser and a person.
+  const proFlag = parsePro(flags.pro)
+  if (proFlag.error) bail(proFlag.error)
+  const pro: ProChoice =
+    proFlag.pro ??
+    (flags.defaults
+      ? 'none'
+      : guard(
+          await p.select<ProChoice>({
+            message: PRO_PROMPT,
+            initialValue: 'none',
+            options: [
+              { value: 'none', label: 'No, just the free stack' },
+              ...PRO_KEYS.map((key) => ({ value: key as ProChoice, label: PRO_CHOICES[key].label, hint: PRO_CHOICES[key].hint })),
+            ],
+          }),
+        ))
+
   const packageManager = flags.packageManager ?? (await detectPackageManager())
 
   const options: ProjectOptions = {
@@ -269,6 +289,7 @@ export async function run(flags: CliFlags, positionalName?: string) {
     scheduler,
     runner,
     agents,
+    pro,
     packageManager,
     install: flags.install,
     git: flags.git,
@@ -292,6 +313,10 @@ export async function run(flags: CliFlags, positionalName?: string) {
     s.stop('Failed')
     bail(error instanceof Error ? error.message : String(error))
   }
+
+  // Pro vertical: before dependencies and git, so one install covers its packages and it is part
+  // of the initial commit.
+  const proInstalled = pro !== 'none' ? await installProVertical(pro, directory) : false
 
   // 11. Install
   if (options.install) {
@@ -340,6 +365,14 @@ export async function run(flags: CliFlags, positionalName?: string) {
     ...(scheduler
       ? ['# scheduled actions are under System -> Scheduled Actions in the admin', ...RUNNER_CHOICES[runner].next()]
       : []),
+    ...(proInstalled && pro === 'ai-chat'
+      ? [
+          '# AI chat: sign up, then you land on http://localhost:3000/chat',
+          '# set ANTHROPIC_API_KEY, OPENAI_API_KEY or AI_GATEWAY_API_KEY in .env for a real model (development uses a mock model until then)',
+          `# ${PRO_DOCS}/ai-chat`,
+        ]
+      : []),
+    ...(pro !== 'none' && !proInstalled ? [`# add the Pro vertical later: ${proRetryCommand(pro)}`] : []),
     ...(agents.length
       ? [
           `# agents: AGENTS.md and the stack-* skills are set up for ${listWords(agents.map((key) => AGENT_CHOICES[key].label))}`,

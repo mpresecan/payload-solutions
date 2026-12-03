@@ -1,0 +1,10 @@
+{
+  "title": "AI chat",
+  "pages": [
+    "index",
+    "configuration",
+    "models",
+    "usage",
+    "security"
+  ]
+}

@@ -1,5 +1,6 @@
 import type { AgentKey } from './agents'
 import type { DbKey } from './databases'
+import type { ProChoice } from './pro'
 import type { RunnerKey } from './scheduler'
 import type { StorageKey } from './storage'
 
@@ -36,6 +37,8 @@ export interface ProjectOptions {
   runner: RunnerKey
   /** Coding agents to set up skills and MCP servers for. AGENTS.md ships either way. */
   agents: AgentKey[]
+  /** A Payload Stack Pro vertical to install on top of the scaffold, or 'none'. */
+  pro: ProChoice
   packageManager: PackageManager
   install: boolean
   git: boolean
@@ -56,6 +59,7 @@ export interface CliFlags {
   scheduler?: boolean
   runner?: string
   agents?: string
+  pro?: string
   packageManager?: PackageManager
   install: boolean
   git: boolean

@@ -24,3 +24,15 @@ pnpm --filter create-payload-stack test
 ```
 
 MIT. A [payload.solutions](https://payload.solutions) project.
+
+## Payload Stack Pro
+
+The last question offers the [Payload Stack Pro](https://payload.solutions/pro) verticals: finished products (the first is an AI chat app) installed on top of the scaffold as source code you own. Picking one opens payload.solutions in your browser to sign in with GitHub and claim a licence, which is free while Pro is in alpha.
+
+For a project that already exists:
+
+```bash
+npx create-payload-stack@latest pro add ai-chat
+```
+
+This package holds no Pro code; the verticals are downloaded with your licence and are licensed separately. Docs: https://payload.solutions/docs/payload-stack-pro

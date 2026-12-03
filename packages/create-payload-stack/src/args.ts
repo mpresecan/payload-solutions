@@ -4,6 +4,7 @@ import pc from 'picocolors'
 import { AGENT_KEYS } from './agents'
 import { DB_KEYS } from './databases'
 import type { CliFlags, PackageManager } from './options'
+import { PRO_KEYS } from './pro'
 import { RUNNER_KEYS } from './scheduler'
 import { STORAGE_KEYS } from './storage'
 
@@ -34,6 +35,7 @@ export function helpText(version: string): string {
         --no-scheduler            No scheduler
         --runner <kind>           ${RUNNER_KEYS.join(' | ')} (what runs the queue; default: clock)
         --agents <list>           Comma-separated: ${AGENT_KEYS.join(', ')}, or none (skills and MCP servers)
+        --pro <vertical>          ${[...PRO_KEYS, 'none'].join(' | ')} (Payload Stack Pro, free during the alpha)
         --use-pnpm | --use-npm | --use-yarn | --use-bun
         --no-install              Skip dependency installation
         --no-git                  Skip git init
@@ -43,6 +45,9 @@ export function helpText(version: string): string {
         --dry-run                 Print the resolved options and exit
     -h, --help                    Show this help
     -v, --version                 Show the version
+
+  ${pc.bold('Existing project')}
+    $ npx create-payload-stack@latest pro add ai-chat   Add a Pro vertical (see: pro --help)
 
   ${pc.bold('Examples')}
     $ npx create-payload-stack@latest ridgeline
@@ -79,6 +84,7 @@ export function parse(argv: string[]): { flags: CliFlags; positional?: string } 
       scheduler: { type: 'boolean' },
       runner: { type: 'string' },
       agents: { type: 'string' },
+      pro: { type: 'string' },
       'use-pnpm': { type: 'boolean' },
       'use-npm': { type: 'boolean' },
       'use-yarn': { type: 'boolean' },
@@ -119,6 +125,7 @@ export function parse(argv: string[]): { flags: CliFlags; positional?: string } 
       scheduler: values.scheduler,
       runner: values.runner,
       agents: values.agents,
+      pro: values.pro,
       packageManager,
       install: values.install ?? true,
       git: values.git ?? true,
