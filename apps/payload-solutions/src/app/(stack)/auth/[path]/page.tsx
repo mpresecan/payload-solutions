@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { AuthAside } from '@/components/auth-aside'
 import { Auth } from '@/components/auth/auth'
+import { GitHubSignIn } from '@/components/github-sign-in'
 import { StackLogo } from '@/components/stack-logo'
 import stack from '@/stack.config'
 
@@ -79,20 +80,20 @@ export default async function AuthPage({ params }: Params) {
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-12">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {path === 'sign-up' ? 'Create your account' : 'Welcome back'}
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {githubOnly ? `Sign in to ${stack.name}` : path === 'sign-up' ? 'Create your account' : 'Welcome back'}
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {githubOnly
-                ? 'One button for both: if you have no account yet, signing in with GitHub creates it.'
+                ? 'Your GitHub account is your account here. There is nothing to register and no password to set.'
                 : path === 'sign-up'
                   ? `Set up your ${stack.name} account.`
                   : `Sign in to your ${stack.name} account.`}
             </p>
           </div>
-          <Auth path={path} className="w-full" />
+          {githubOnly ? <GitHubSignIn signUp={path === 'sign-up'} /> : <Auth path={path} className="w-full" />}
           {githubOnly && (
-            <p className="text-center text-xs leading-relaxed text-muted-foreground">
+            <p className="border-t pt-5 text-xs leading-relaxed text-muted-foreground">
               We read your name, email address and avatar from GitHub. We do not ask for access to your repositories.
             </p>
           )}
