@@ -54,6 +54,22 @@ const schema = z.object({
   SENTRY_PROJECT: optionalString,
   SENTRY_AUTH_TOKEN: optionalString,
 
+  // Payload Stack Pro downloads. The site fetches the private repository's tarball with this
+  // token (read-only, contents) and streams it to licensed CLIs. Without it downloads answer 503.
+  PRO_REPO_TOKEN: optionalString,
+  /**
+   * The free (alpha and beta) licences, as one switch:
+   *   open    anyone signed in can claim one, and they work (the default)
+   *   closed  no new free licences; the ones already claimed keep working
+   *   ended   free licences stop working: no downloads, no terminal sign-in
+   * A single licence is revoked or given an end date in the admin panel instead.
+   */
+  PRO_FREE_LICENCES: z.enum(['open', 'closed', 'ended']).default('open'),
+  PRO_REPO: z.string().default('mpresecan/payload-stack-pro'),
+  PRO_REPO_REF: z.string().default('main'),
+  /** Overrides where the tarball comes from (a mirror, or a local server in development). */
+  PRO_TARBALL_URL: optionalString,
+
   // Inbox for contact-form and Pro waitlist notices. Defaults to hello@payload.solutions.
   CONTACT_NOTIFY_EMAIL: optionalString,
 

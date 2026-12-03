@@ -1,0 +1,45 @@
+---
+title: Payload Stack Pro
+description: Finished products that install into a Payload Stack project as source code you own.
+---
+
+[Payload Stack](/docs/payload-stack) is the free foundation: sign-in, organizations, billing, a dashboard. Payload Stack Pro adds the product on top of it. Each product is a **vertical**: a complete feature set (collections, pages, API routes, configuration) that one command installs into your repository.
+
+A vertical is not a hosted service and not an npm dependency. After the install, the code is in your project, it runs on your infrastructure, and you can change any line of it.
+
+```bash
+npx create-payload-stack@latest
+```
+
+The command you already use to start a project asks one more question at the end: which Pro vertical to add.
+
+<ProCta />
+
+## What is available
+
+| Vertical | Status | What it is |
+| --- | --- | --- |
+| [AI chat](/docs/payload-stack-pro/ai-chat) | Alpha | A chat product: streaming replies, history, document artifacts, tools, usage metered against your plans. |
+| Digital goods marketplace | Planned | Storefront, checkout and delivery for downloads and licences. |
+| Online courses | Planned | Courses, lessons, learner progress, access tied to a purchase. |
+| Feedback, roadmap and changelog | Planned | A public board for requests and votes, a roadmap and a changelog. |
+
+The order of the planned verticals follows the votes on the [Pro page](/pro).
+
+## How it works
+
+1. **Get a licence.** Sign in on payload.solutions with GitHub and claim a licence, from the [Pro page](/pro) or straight from the terminal. See [Get access](/docs/payload-stack-pro/get-access).
+2. **Install a vertical.** `create-payload-stack` downloads the vertical with your licence and installs it, into a new project or one you already have. See [Installing a vertical](/docs/payload-stack-pro/installing).
+3. **Make it yours.** Each vertical has one configuration file that describes the product. Everything else is ordinary Payload and Next.js code.
+
+## What the installer changes
+
+The installer copies the vertical's files into `src/verticals/<name>/` and its routes into `src/app/`, then makes a short list of edits to files you already have: it registers the collections in `payload.config.ts`, adds dependencies to `package.json`, and so on. Every edit is listed in advance by `--dry-run`, is checked against your project before anything is written, and is reversed by `remove`.
+
+## Alpha
+
+Pro is in alpha. That means:
+
+- The licence is free during the alpha and beta, and ends when Pro is released. See [Licence](/docs/payload-stack-pro/licence).
+- Verticals are tested against a fresh Payload Stack project with PostgreSQL and organizations switched on. Other combinations may need fixes; report what you find at [hello@payload.solutions](mailto:hello@payload.solutions).
+- Configuration options and file layout can still change between versions.

@@ -2,6 +2,7 @@ import {
   BookOpenIcon,
   BuildingIcon,
   CreditCardIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   LayersIcon,
   LifeBuoyIcon,
@@ -28,7 +29,10 @@ export type NavItem = {
  * out of a customer's sidebar until there is a checkout behind them.
  */
 export function mainNav({ billingReady }: { billingReady: boolean }): NavItem[] {
-  const items: NavItem[] = [{ title: 'Overview', url: paths.dashboard.home, icon: <LayoutDashboardIcon /> }]
+  const items: NavItem[] = [
+    { title: 'Overview', url: paths.dashboard.home, icon: <LayoutDashboardIcon /> },
+    { title: 'Pro licence', url: paths.dashboard.license, icon: <KeyRoundIcon /> },
+  ]
 
   if (stack.features.organizations) {
     const orgItems: { title: string; url: string }[] = [

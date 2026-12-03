@@ -21,7 +21,7 @@ vi.mock('@clack/prompts', () => {
   const CANCEL = Symbol('cancel')
   // The last prompt is answered with its own default unless a test scripts it, so the scripts
   // written for earlier steps need not repeat it. It is still recorded in promptsShown.
-  const fallbacks: Record<string, unknown> = { 'Coding agents': ['claude', 'codex', 'cursor'] }
+  const fallbacks: Record<string, unknown> = { 'Coding agents': ['claude', 'codex', 'cursor'], 'Add a Payload Stack Pro vertical? (free during the alpha)': 'none' }
   const answer = (opts: { message: string }) => {
     promptsShown.push(opts.message)
     if (opts.message in answers) return answers[opts.message]
@@ -124,6 +124,7 @@ describe('--defaults', () => {
       // The recommendation, and the only runner that needs no host-specific setup.
       runner: 'clock',
       agents: ['claude', 'codex', 'cursor'],
+      pro: 'none',
       packageManager: 'pnpm',
       install: true,
       git: true,
@@ -247,7 +248,7 @@ describe('prompts', () => {
       'What runs the queue': 'clock',
     }
     const options = await run(baseFlags())
-    expect(promptsShown).toEqual(['Project name', 'Database', 'Connection string', 'Sign-in methods', 'Organizations (teams)', 'Billing', 'Media storage', 'Transactional emails', 'Cookie consent and legal pages', 'Scheduled and recurring actions', 'What runs the queue', 'Coding agents'])
+    expect(promptsShown).toEqual(['Project name', 'Database', 'Connection string', 'Sign-in methods', 'Organizations (teams)', 'Billing', 'Media storage', 'Transactional emails', 'Cookie consent and legal pages', 'Scheduled and recurring actions', 'What runs the queue', 'Coding agents', 'Add a Payload Stack Pro vertical? (free during the alpha)'])
     expect(options).toMatchObject({
       name: 'Prompted App',
       slug: 'prompted-app',
@@ -264,7 +265,7 @@ describe('prompts', () => {
   it('skips the prompts whose flags were given', async () => {
     answers = { 'Sign-in methods': ['passkey'], 'Media storage': 'none', 'Transactional emails': true, 'Cookie consent and legal pages': true, 'Scheduled and recurring actions': true, 'What runs the queue': 'clock' }
     const options = await run(baseFlags({ db: 'postgres', connectionString: 'postgres://x', organizations: false, billing: 'user' }), 'flagged')
-    expect(promptsShown).toEqual(['Sign-in methods', 'Media storage', 'Transactional emails', 'Cookie consent and legal pages', 'Scheduled and recurring actions', 'What runs the queue', 'Coding agents'])
+    expect(promptsShown).toEqual(['Sign-in methods', 'Media storage', 'Transactional emails', 'Cookie consent and legal pages', 'Scheduled and recurring actions', 'What runs the queue', 'Coding agents', 'Add a Payload Stack Pro vertical? (free during the alpha)'])
     expect(options.authMethods).toEqual(['passkey'])
     expect(options.billing).toBe('user')
   })
@@ -428,11 +429,39 @@ describe('coding agents', () => {
       'Coding agents': [],
     }
     const options = await run(baseFlags())
-    expect(promptsShown.at(-1)).toBe('Coding agents')
+    expect(promptsShown.at(-2)).toBe('Coding agents')
     expect(options.agents).toEqual([])
   })
 
   it('stops on an unknown agent', async () => {
     await expectBail(baseFlags({ ...flags, agents: 'claude,copilot' }), /Unknown value "copilot" for --agents/)
   })
+
+describe('Payload Stack Pro', () => {
+  const PROMPT = 'Add a Payload Stack Pro vertical? (free during the alpha)'
+  const flags = { name: 'pro-app', db: 'sqlite', connectionString: 'file:./pro.db', auth: 'email-password', organizations: false, billing: 'none', storage: 'none', emails: false, consent: false, scheduler: false, agents: 'none' }
+
+  it('is off under --defaults: it needs a browser and a person', async () => {
+    const options = await run(baseFlags({ ...flags, defaults: true }))
+    expect(options.pro).toBe('none')
+    expect(promptsShown).not.toContain(PROMPT)
+  })
+
+  it('takes --pro without asking', async () => {
+    const options = await run(baseFlags({ ...flags, pro: 'ai-chat' }))
+    expect(options.pro).toBe('ai-chat')
+    expect(promptsShown).not.toContain(PROMPT)
+  })
+
+  it('asks last when there is no flag', async () => {
+    answers = { [PROMPT]: 'ai-chat' }
+    const options = await run(baseFlags(flags))
+    expect(options.pro).toBe('ai-chat')
+    expect(promptsShown.at(-1)).toBe(PROMPT)
+  })
+
+  it('stops on an unknown vertical', async () => {
+    await expectBail(baseFlags({ ...flags, pro: 'crm' }), /Unknown Pro vertical "crm"/)
+  })
+})
 })

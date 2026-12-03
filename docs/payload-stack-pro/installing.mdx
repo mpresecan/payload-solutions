@@ -1,0 +1,72 @@
+---
+title: Installing a vertical
+description: Add a vertical to a new project or an existing one, preview the changes, and remove it again.
+---
+
+## In a new project
+
+```bash
+npx create-payload-stack@latest
+```
+
+Answer the usual questions. The last one is **Add a Payload Stack Pro vertical?** Pick one, approve the sign-in in your browser ([Get access](/docs/payload-stack-pro/get-access)), and the vertical is installed into the new project before its dependencies are installed and before the first commit.
+
+Without the prompts:
+
+```bash
+npx create-payload-stack@latest my-app --pro ai-chat
+```
+
+If the Pro step cannot finish (no network, the sign-in was not approved), the project is still created without the vertical, and the command prints how to add it later.
+
+## In an existing project
+
+Run this from the project folder, or pass the folder as the last argument.
+
+```bash
+npx create-payload-stack@latest pro add ai-chat --dry-run   # lists every change, writes nothing
+npx create-payload-stack@latest pro add ai-chat
+```
+
+The command:
+
+1. Checks your licence and downloads the current version of the vertical.
+2. Checks that the project is a compatible Payload Stack project and that the working tree is clean, so the change is one reviewable diff.
+3. Verifies every edit it is about to make against your files. If one place has changed too much to edit safely, it stops before writing anything and names the file.
+4. Copies the vertical's files, applies the edits, and prints the steps that are left for you.
+
+Then finish the install:
+
+```bash
+pnpm install
+pnpm generate:types
+pnpm generate:importmap
+pnpm dev
+```
+
+On PostgreSQL or SQLite, create a migration before you deploy: `pnpm db:migrate:create add_<vertical>`. In development the schema is pushed for you.
+
+## Commands
+
+All of them are subcommands of `npx create-payload-stack@latest pro`.
+
+| Command | What it does |
+| --- | --- |
+| `add <vertical> [folder]` | Installs a vertical. `--dry-run` prints the changes only. |
+| `remove <vertical> [folder]` | Reverses an install: removes the files and undoes each edit. Data stays in the database. |
+| `list` | Shows the verticals your licence can install. |
+| `login` | Signs this machine in through your browser. |
+| `logout` | Forgets the saved licence key. |
+
+`--allow-dirty` skips the clean-working-tree check for `add` and `remove`.
+
+## Updating
+
+There is no in-place update yet. To take a newer version of a vertical, commit your work, run `pro remove`, then `pro add` again, and re-apply your own changes from the diff. Keeping your changes in the vertical's configuration file, where possible, makes this short.
+
+## Requirements
+
+- Node.js 20.9 or newer, and `tar` on the path (included in macOS, Linux and Windows 10 or later).
+- A project created with `create-payload-stack`. The installer says which template versions a vertical supports and refuses to run on a project it does not recognise.
+
+<ProCta />

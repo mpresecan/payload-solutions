@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { requireSession } from '@/lib/auth/session'
 import { billingReady } from '@/lib/env'
 import { paths } from '@/lib/paths'
+import { getLicence } from '@/lib/pro-licence'
 import { getActiveOrganization } from '@/lib/tenancy'
 import stack from '@/stack.config'
 
@@ -14,6 +15,7 @@ export const metadata = { title: 'Dashboard' }
 export default async function DashboardPage() {
   const session = await requireSession(paths.dashboard.home)
   const organization = await getActiveOrganization()
+  const licence = await getLicence(session.user.id)
 
   const firstName = session.user.name?.split(' ')[0] || session.user.email
   const showBilling = stack.features.billing && billingReady
@@ -31,12 +33,12 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardDescription>Payload Stack Pro</CardDescription>
-            <CardTitle className="text-xl">Not released yet</CardTitle>
+            <CardTitle className="text-xl">{licence ? 'Free licence' : 'Free during alpha and beta'}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Button asChild variant="outline" size="sm">
-              <Link href={paths.pro}>
-                See what is coming
+            <Button asChild variant={licence ? 'outline' : 'default'} size="sm">
+              <Link href={paths.dashboard.license}>
+                {licence ? 'Install a vertical' : 'Claim your licence'}
                 <ArrowRightIcon />
               </Link>
             </Button>

@@ -1,0 +1,72 @@
+---
+title: Configuration
+description: Every option in src/verticals/ai-chat/config.ts.
+---
+
+One file describes the product: `src/verticals/ai-chat/config.ts`. It is validated with zod when the app starts, so a typo fails with the path of the bad option instead of a broken chat.
+
+The file never reaches the browser. It holds your system prompt and your prices; the client gets only the model list, from `/api/ai-chat/models`.
+
+```ts title="src/verticals/ai-chat/config.ts"
+import { defineAiChat } from './schema'
+
+export default defineAiChat({
+  models: [
+    {
+      id: 'claude-sonnet',
+      provider: 'anthropic',
+      model: 'claude-sonnet-5-5',
+      label: 'Claude Sonnet',
+      description: 'Balanced: strong reasoning at a moderate price.',
+      credits: { inputPer1k: 3, outputPer1k: 15 },
+      capabilities: { tools: true, vision: true, reasoning: false },
+    },
+  ],
+  defaultModel: 'claude-sonnet',
+  systemPrompt: 'You are a helpful assistant.',
+  threads: { titles: 'first-message' },
+  limits: {
+    planLimitKey: 'aiCredits',
+    freeCredits: 100,
+    period: 'calendar-month',
+    maxMessageLength: 8000,
+    maxOutputTokens: 2048,
+    rateLimit: { messages: 20, windowSeconds: 60 },
+  },
+  tools: {
+    enabled: ['getWeather', 'createDocument', 'editDocument', 'updateDocument', 'requestSuggestions'],
+    maxSteps: 5,
+  },
+})
+```
+
+## Options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `models` | required | The models users can pick. See [Models and providers](/docs/payload-stack-pro/ai-chat/models). |
+| `defaultModel` | required | The `id` of the model a new chat starts with. Must be in `models`. |
+| `systemPrompt` | required | The instructions every conversation starts with. This is where the product becomes yours. |
+| `threads.titles` | `first-message` | How a chat gets its title: `first-message` cuts the first message (free), `model` asks the model for one (metered). |
+| `limits.planLimitKey` | `aiCredits` | The key read from each plan's `limits` in `stack.config.ts`. |
+| `limits.freeCredits` | `100` | Credits per period for users with no subscription. `-1` is unlimited, `0` requires a plan. |
+| `limits.period` | `calendar-month` | When the allowance resets: the first of the month, or `billing-anchor` for the day the subscription renews. |
+| `limits.maxMessageLength` | `8000` | Characters allowed in one message. |
+| `limits.maxOutputTokens` | `2048` | Ceiling on one reply, unless the model sets its own. |
+| `limits.rateLimit` | 20 per 60 s | Messages one user may send in a window. |
+| `tools.enabled` | all | Which tools the model may call. |
+| `tools.maxSteps` | `5` | How many tool rounds one reply may take (1 to 10). |
+
+## Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Switches on models with `provider: 'anthropic'`. |
+| `OPENAI_API_KEY` | Switches on models with `provider: 'openai'`. |
+| `AI_GATEWAY_API_KEY` | Switches on models with `provider: 'gateway'`. |
+| `REDIS_URL` | Optional. Lets an interrupted reply resume after a reload. |
+| `AI_CHAT_MOCK_PROVIDER` | `true` offers the mock model outside development, for staging demos. |
+
+A model whose provider has no key is left out of the picker. If `defaultModel` is one of them, the first available model is used.
+
+<ProCta />

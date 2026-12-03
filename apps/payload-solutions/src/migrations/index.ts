@@ -13,6 +13,7 @@ import * as migration_20261116_090000_case_study_aigenica from './20261116_09000
 import * as migration_20261116_122438_stack_pro_waitlist from './20261116_122438_stack_pro_waitlist';
 import * as migration_20261201_171305_stack_accounts from './20261201_171305_stack_accounts';
 import * as migration_20261203_133040_github_only from './20261203_133040_github_only';
+import * as migration_20261204_045232_pro_licences from './20261204_045232_pro_licences';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261203_133040_github_only.up,
     down: migration_20261203_133040_github_only.down,
-    name: '20261203_133040_github_only'
+    name: '20261203_133040_github_only',
+  },
+  {
+    up: migration_20261204_045232_pro_licences.up,
+    down: migration_20261204_045232_pro_licences.down,
+    name: '20261204_045232_pro_licences'
   },
 ];

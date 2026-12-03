@@ -2,6 +2,7 @@
 
 import { useAuth, useFetchOptions, useSignInSocial } from '@better-auth-ui/react'
 import { ArrowRightIcon, LockIcon } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
 
 import { Spinner } from '@/components/ui/spinner'
 
@@ -14,6 +15,10 @@ import { Spinner } from '@/components/ui/spinner'
  */
 export function GitHubSignIn({ signUp = false }: { signUp?: boolean }) {
   const { authClient, baseURL, redirectTo } = useAuth()
+  // Come back to the page that asked for sign-in (?redirectTo=/pro/connect?code=…). Only paths on
+  // this site: anything else falls back to the default.
+  const requested = useSearchParams().get('redirectTo')
+  const target = requested && /^\/(?!\/)/.test(requested) ? requested : redirectTo
   const { fetchOptions, resetFetchOptions } = useFetchOptions()
   const { mutate, isPending } = useSignInSocial(authClient, { onError: resetFetchOptions })
 
@@ -22,7 +27,7 @@ export function GitHubSignIn({ signUp = false }: { signUp?: boolean }) {
       <button
         type="button"
         disabled={isPending}
-        onClick={() => mutate({ provider: 'github', callbackURL: `${baseURL}${redirectTo}`, requestSignUp: signUp, fetchOptions })}
+        onClick={() => mutate({ provider: 'github', callbackURL: `${baseURL}${target}`, requestSignUp: signUp, fetchOptions })}
         className="group relative flex h-14 w-full items-center gap-3 rounded-xl bg-foreground pr-4 pl-3 text-background shadow-[0_1px_0_0_rgba(255,255,255,0.25)_inset,0_10px_30px_-10px_rgba(255,255,255,0.25)] transition-all outline-none hover:-translate-y-px hover:shadow-[0_1px_0_0_rgba(255,255,255,0.25)_inset,0_14px_36px_-10px_rgba(255,255,255,0.35)] focus-visible:ring-3 focus-visible:ring-ring/60 active:translate-y-0 disabled:pointer-events-none disabled:opacity-70"
       >
         <span className="flex size-9 items-center justify-center rounded-lg bg-background/10">

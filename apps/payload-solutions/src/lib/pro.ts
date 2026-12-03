@@ -38,3 +38,11 @@ export const PRO_STAGES = [
   { value: 'live', label: 'Running a product' },
   { value: 'agency', label: 'Agency, building for clients' },
 ] as const
+
+/** The verticals a licence can install today. The rest of PRO_VERTICALS is the roadmap. */
+export const PRO_AVAILABLE: readonly ProVertical[] = ['ai-chat']
+
+export const PRO_OFFER = {
+  label: 'Free during alpha and beta',
+  note: 'Limited-time offer. The free licence covers the alpha and beta. It ends when Pro is released; from then on a paid licence is needed.',
+} as const

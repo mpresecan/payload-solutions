@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
 
 import { AuthAside } from '@/components/auth-aside'
 import { Auth } from '@/components/auth/auth'
@@ -91,7 +92,14 @@ export default async function AuthPage({ params }: Params) {
                   : `Sign in to your ${stack.name} account.`}
             </p>
           </div>
-          {githubOnly ? <GitHubSignIn signUp={path === 'sign-up'} /> : <Auth path={path} className="w-full" />}
+          {githubOnly ? (
+            // Suspense: the button reads ?redirectTo, and this page is prerendered.
+            <Suspense fallback={<div className="h-14 rounded-xl bg-muted" />}>
+              <GitHubSignIn signUp={path === 'sign-up'} />
+            </Suspense>
+          ) : (
+            <Auth path={path} className="w-full" />
+          )}
           {githubOnly && (
             <p className="border-t pt-5 text-xs leading-relaxed text-muted-foreground">
               We read your name, email address and avatar from GitHub. We do not ask for access to your repositories.
