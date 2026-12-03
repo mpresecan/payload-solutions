@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
+import { AuthAside } from '@/components/auth-aside'
 import { Auth } from '@/components/auth/auth'
 import { StackLogo } from '@/components/stack-logo'
 import stack from '@/stack.config'
@@ -47,14 +49,63 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title }
 }
 
+/** The screens a visitor chooses to open. The rest (callback, sign-out, error) are in passing. */
+const WITH_ASIDE = new Set(['sign-in', 'sign-up'])
+
 export default async function AuthPage({ params }: Params) {
   const { path } = await params
   if (!KNOWN.has(path)) notFound()
 
+  if (!WITH_ASIDE.has(path)) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-8 p-4">
+        <StackLogo />
+        <Auth path={path} className="w-full max-w-sm" />
+      </main>
+    )
+  }
+
+  const githubOnly = !stack.features.emailPassword && stack.auth.social.length === 1 && stack.auth.social[0] === 'github'
+
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-8 p-4">
-      <StackLogo />
-      <Auth path={path} className="w-full max-w-sm" />
+    <main className="grid min-h-dvh lg:grid-cols-2">
+      <section className="flex flex-col p-6 sm:p-10">
+        <header className="flex items-center justify-between">
+          <StackLogo />
+          <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            Back to site
+          </Link>
+        </header>
+
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-12">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {path === 'sign-up' ? 'Create your account' : 'Welcome back'}
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {githubOnly
+                ? 'One button for both: if you have no account yet, signing in with GitHub creates it.'
+                : path === 'sign-up'
+                  ? `Set up your ${stack.name} account.`
+                  : `Sign in to your ${stack.name} account.`}
+            </p>
+          </div>
+          <Auth path={path} className="w-full" />
+          {githubOnly && (
+            <p className="text-center text-xs leading-relaxed text-muted-foreground">
+              We read your name, email address and avatar from GitHub. We do not ask for access to your repositories.
+            </p>
+          )}
+        </div>
+
+        <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+          <Link href="/legal/terms" className="hover:text-foreground">Terms</Link>
+          <Link href="/legal/privacy" className="hover:text-foreground">Privacy</Link>
+          <a href={`mailto:${stack.support.email}`} className="hover:text-foreground">{stack.support.email}</a>
+        </footer>
+      </section>
+
+      <AuthAside />
     </main>
   )
 }
