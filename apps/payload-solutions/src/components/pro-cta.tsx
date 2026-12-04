@@ -12,11 +12,11 @@ type ProCtaProps = {
 /**
  * The call to action in the Pro docs: one bordered block that sends the reader to /pro, where the
  * licence is claimed. Kept as a component so the offer's wording changes in one place when the
- * alpha ends.
+ * free period ends.
  */
 export function ProCta({
-  title = 'Pro is free during the alpha',
-  children = 'Sign in with GitHub and claim a licence. It costs nothing while the alpha lasts, and a licence claimed now stays yours afterwards.',
+  title = 'Pro is free during the alpha and beta',
+  children = 'Sign in with GitHub and claim a licence. It costs nothing during the alpha and beta. The free licence ends when Pro is released.',
   label = 'Get your free licence',
 }: ProCtaProps) {
   return (

@@ -71,7 +71,7 @@ export async function installProVertical(vertical: ProKey, directory: string): P
               opened ? 'Your browser is opening payload.solutions. If it does not, open:' : 'Open this link in a browser:',
               pc.underline(url),
               '',
-              'Sign in with GitHub and approve. The licence is free during the alpha.',
+              'Sign in with GitHub and approve. The licence is free during the alpha and beta.',
             ].join('\n'),
             'Payload Stack Pro: connect this terminal',
           )

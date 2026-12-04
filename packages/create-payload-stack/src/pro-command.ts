@@ -24,7 +24,7 @@ export const PRO_HELP = `
         --dry-run                 add: print every change, write nothing
         --allow-dirty             add, remove: skip the clean-working-tree check
 
-  The licence is free during the alpha. In CI, set ${KEY_ENV} instead of signing in.
+  The licence is free during the alpha and beta. In CI, set ${KEY_ENV} instead of signing in.
   Docs: https://payload.solutions/docs/payload-stack-pro
 `
 
@@ -109,7 +109,7 @@ export async function runProCommand(argv: string[]): Promise<number> {
     }
   } catch (error) {
     console.error(pc.red(`\n  ${error instanceof Error ? error.message : String(error)}\n`))
-    if (error instanceof ProError && error.code === 'no_licence') console.error(`  Claim one at ${baseUrl()}/dashboard/license\n`)
+    if (error instanceof ProError && error.code === 'no_licence') console.error(`  See ${baseUrl()}/dashboard/license\n`)
     return 1
   }
 }

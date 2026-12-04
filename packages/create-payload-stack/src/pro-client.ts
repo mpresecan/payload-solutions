@@ -109,6 +109,7 @@ async function request(pathname: string, { method = 'GET', key, body }: { method
 export async function listVerticals(key: string): Promise<{ plan: string; verticals: ProVerticalInfo[] }> {
   const response = await request('/api/pro/verticals', { key })
   if (response.status === 401) throw new ProError('invalid_licence', 'The licence key was not accepted.')
+  if (response.status === 403) throw new ProError('no_licence', 'Your Payload Stack Pro licence has ended. See your licence page for details.')
   if (!response.ok) throw new ProError('server', `${baseUrl()} answered ${response.status}.`)
   return (await response.json()) as { plan: string; verticals: ProVerticalInfo[] }
 }
@@ -176,7 +177,7 @@ export async function signIn({
       if (save) saveKey(key)
       return key
     }
-    if (polled.status === 403) throw new ProError('no_licence', 'This account has no active Pro licence.')
+    if (polled.status === 403) throw new ProError('no_licence', 'This account has no active Payload Stack Pro licence.')
     if (polled.status === 410) break
     if (polled.status >= 500) continue
     throw new ProError('server', `${baseUrl()} answered ${polled.status} while waiting for approval.`)
@@ -188,6 +189,7 @@ export async function signIn({
 export async function download(key: string): Promise<string> {
   const response = await request('/api/pro/download', { key })
   if (response.status === 401) throw new ProError('invalid_licence', 'The licence key was not accepted.')
+  if (response.status === 403) throw new ProError('no_licence', 'Your Payload Stack Pro licence has ended. See your licence page for details.')
   if (response.status === 503) throw new ProError('unavailable', 'Downloads are not switched on yet. Try again later.')
   if (!response.ok) throw new ProError('server', `The download failed (${response.status}).`)
 
