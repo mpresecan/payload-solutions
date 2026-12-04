@@ -1,0 +1,77 @@
+---
+title: AI chat
+description: A complete chat product on Payload Stack - streaming replies, history, artifacts, tools and metered usage.
+---
+
+The AI chat vertical turns a Payload Stack project into a chat product. The chat is the signed-in app: after sign-in your users land on `/chat`, and the account, organization and billing pages open from the user menu in the chat sidebar.
+
+![The chat with a document artifact open beside the conversation](/docs/pro/ai-chat.png)
+
+The interface is Vercel's open-source chatbot template ([vercel/ai-chatbot](https://github.com/vercel/ai-chatbot), Apache-2.0), the app behind chatbot.ai-sdk.dev. Everything around it is Payload Stack.
+
+## What you get
+
+- **Streaming chat** on the AI SDK, with stop, edit and regenerate.
+- **History** in a sidebar, grouped by date, with rename and delete.
+- **Document artifacts:** the model can write text, code and spreadsheets into a panel beside the conversation, and revise them.
+- **Tools:** a weather example to copy from, plus the artifact tools. Add your own.
+- **Attachments** stored in a Payload upload collection.
+- **Model choice** from a list you define: Anthropic, OpenAI or the Vercel AI Gateway, per model.
+- **Votes** on replies.
+- **Usage metering:** every reply costs credits by token count, counted against the plan of the user or organization, with a meter in the sidebar and a clean refusal when the allowance is used up.
+- **Tenancy:** with organizations on, chats belong to the active organization and are invisible to every other one.
+- **A mock model** for development and tests: no key, no network, no cost.
+
+## What changed from the upstream template
+
+| Upstream | In the vertical |
+| --- | --- |
+| Auth.js with guest users | The Better Auth session from Payload Stack |
+| Drizzle tables | Eight Payload collections, visible in the admin panel |
+| One user owns a chat | Owner and organization |
+| Vercel Blob | A Payload upload collection with the storage adapter you chose |
+| Vercel AI Gateway only | Gateway, Anthropic or OpenAI |
+| Messages per day | Credits per reply against your Stripe plans |
+| Redis required | Redis optional, only for resumable streams |
+
+## Install
+
+New project:
+
+```bash
+npx create-payload-stack@latest my-app --pro ai-chat
+cd my-app && pnpm dev
+```
+
+Existing project:
+
+```bash
+npx create-payload-stack@latest pro add ai-chat
+pnpm install && pnpm generate:types && pnpm generate:importmap && pnpm dev
+```
+
+Sign up and you are in the chat. With no provider key set, development uses the mock model. To use a real model, set one key in `.env` and restart:
+
+```bash
+ANTHROPIC_API_KEY=sk-ant-...
+# or OPENAI_API_KEY=sk-...
+# or AI_GATEWAY_API_KEY=vck_...
+```
+
+Before deploying:
+
+1. Create the migration: `pnpm db:migrate:create add_ai_chat`.
+2. On serverless hosting, give the `chat-uploads` collection a storage adapter, as for `media`. See [Storage](/docs/payload-stack/storage).
+3. Add `aiCredits` to your plans. See [Usage and billing](/docs/payload-stack-pro/ai-chat/usage).
+
+## What the install changes outside the vertical
+
+- `/dashboard` and `/dashboard/projects` redirect to `/chat`. The settings, organization and billing pages under `/dashboard` keep working.
+- The dashboard sidebar loses Overview and Projects and gains a link back to the chat.
+- The Projects example collection stays in the admin panel. Delete it if you do not want it.
+
+## Alpha status
+
+Tested in a browser with the mock model on PostgreSQL with organizations on: sign-up to chat, streaming, history, the weather tool, a text artifact, votes, metering, delete, and isolation between two organizations. Not yet covered by tests: real providers, attachments, resumable streams, and projects with organizations off.
+
+<ProCta />

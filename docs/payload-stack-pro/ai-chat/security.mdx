@@ -1,0 +1,37 @@
+---
+title: Security and data
+description: Where chat data lives, who can read it, and how tenants are kept apart.
+---
+
+## Collections
+
+The vertical adds eight collections, all in the Chat group of the admin panel:
+
+| Collection | Holds |
+| --- | --- |
+| `chat-threads` | Conversations: title, owner, visibility. |
+| `chat-messages` | Messages and their parts (text, tool calls, attachments). |
+| `chat-votes` | Up and down votes on replies. |
+| `chat-documents` | Artifact documents; each save is a version. |
+| `chat-suggestions` | Edit suggestions on documents. |
+| `chat-streams` | Stream ids, for resumable replies. |
+| `chat-uploads` | Attachments. |
+| `chat-usage` | Metered usage. |
+
+## Access
+
+- Every read and write from the app goes through one query layer, `lib/db/queries.ts`, with a scope built from the session. The scope is never taken from the request body.
+- Over REST and GraphQL the collections are read-only, and reads return only the caller's own rows. Nothing can be created, changed or deleted through the public API.
+- With organizations on, every row carries its organization. A member of another organization gets nothing: not from the app, not from the API, not by guessing a chat URL.
+- Organization membership is checked on every request, so a removed member loses access at once even with a live session.
+- Deleting an organization deletes its chat data.
+
+## What is sent to the model provider
+
+The system prompt, the conversation, attachments the user added, and tool results. Nothing else from your database. Provider keys stay on the server.
+
+## Limits that protect you
+
+A per-user rate limit, a maximum message length, a ceiling on output tokens and the credit allowance are all enforced on the server before the provider is called.
+
+<ProCta />

@@ -1,0 +1,13 @@
+{
+  "title": "Payload Stack Pro",
+  "description": "Finished products on Payload Stack",
+  "root": true,
+  "pages": [
+    "index",
+    "get-access",
+    "installing",
+    "licence",
+    "---Verticals---",
+    "ai-chat"
+  ]
+}

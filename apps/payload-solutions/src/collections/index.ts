@@ -4,6 +4,7 @@ import { adminOnly, anyone } from '@/access'
 import { PRO_STAGES, PRO_VERTICALS } from '@/lib/pro'
 
 export { Organizations } from './Organizations'
+export { ProCliRequests, ProLicenses } from './ProLicenses'
 export { Users } from './Users'
 
 /**

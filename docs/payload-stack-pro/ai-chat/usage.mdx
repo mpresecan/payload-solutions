@@ -1,0 +1,39 @@
+---
+title: Usage and billing
+description: How replies are metered in credits and tied to the plans in stack.config.ts.
+---
+
+Every reply is metered. The cost of a reply is its token usage multiplied by the model's credit prices:
+
+```
+credits = input tokens / 1000 × inputPer1k + output tokens / 1000 × outputPer1k
+```
+
+Tool calls, artifact generation and model-written titles count too: all of them run through the same meter.
+
+## Allowances come from your plans
+
+The vertical reads the allowance from the plan of whoever is billed in your project: the user, or the organization when billing is attached to organizations. Add the key to each plan in `src/stack.config.ts`:
+
+```ts title="src/stack.config.ts"
+plans: [
+  { id: 'starter', /* ... */ limits: { aiCredits: 2_000 } },
+  { id: 'pro', /* ... */ limits: { aiCredits: 20_000 } },
+  { id: 'scale', /* ... */ limits: { aiCredits: -1 } }, // unlimited
+]
+```
+
+Users without a subscription get `limits.freeCredits` from the vertical's configuration. See [Billing](/docs/payload-stack/billing) for how plans and Stripe are set up.
+
+## What users see
+
+- A meter in the sidebar: credits used and the allowance for the period.
+- When the allowance is used up, the next message is refused before the model is called, with a link to the billing page.
+
+A reply that starts within the allowance is allowed to finish; its output is capped to what the remaining credits can pay for.
+
+## Where usage is stored
+
+Each metered call is a row in the `chat-usage` collection: who, which organization, which model, tokens and credits. It is readable in the admin panel, and by organization owners for their own organization. Use it for your own reports or to reconcile with the provider's invoice.
+
+<ProCta />

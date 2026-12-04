@@ -7,19 +7,21 @@ import { ActionRow, Eyebrow, SectionHead } from '@payload-solutions/brand/lattic
 import { SplitLoad } from '@payload-solutions/brand/split-load'
 import { ThemeBand } from '@payload-solutions/brand/theme-band'
 
+import { CopyCommand } from '@/components/copy-command'
 import { Reveal } from '@/components/reveal'
+import { Button } from '@/components/site-button'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StatusChip } from '@/components/status-chip'
-import { PRO_VERTICALS } from '@/lib/pro'
+import { PRO_AVAILABLE, PRO_VERTICALS } from '@/lib/pro'
 import { WaitlistForm } from '@/sections/pro/waitlist-form'
 
 const stack = brands.stack
 
 export const metadata: Metadata = {
-  title: 'Payload Stack Pro: complete SaaS verticals on Payload CMS',
+  title: 'Payload Stack Pro: complete SaaS verticals on Payload CMS, free during alpha and beta',
   description:
-    'Payload Stack Pro scaffolds whole products on top of the free Payload Stack: AI chat, a digital goods marketplace, online courses and a feedback board. Join the waitlist.',
+    'Payload Stack Pro installs whole products on top of the free Payload Stack, as source code you own. The AI chat app is available now, and the licence is free for a limited time, during the alpha and beta.',
   alternates: { canonical: '/pro' },
 }
 
@@ -33,17 +35,24 @@ const FREE = [
 
 const STEPS = [
   {
-    title: 'Get a licence on payload.solutions',
-    body: 'One account here holds your Pro licence, the same place the documentation already lives.',
+    title: 'Run the command you already know',
+    body: 'create-payload-stack asks one more question at the end: which Pro vertical to add. For a project you already have, the same command has a pro add subcommand.',
   },
   {
-    title: 'Pick a vertical when you scaffold',
-    body: 'The create-payload-stack command you already know offers the verticals as one more step, next to the database and the plugins.',
+    title: 'Sign in once, in your browser',
+    body: 'The terminal opens payload.solutions. Sign in with GitHub, claim the free alpha licence and approve. The terminal carries on by itself.',
   },
   {
     title: 'Own every line',
     body: 'The vertical lands in your repository as ordinary Payload collections and Next.js pages, documented like the rest. No runtime dependency on us.',
   },
+]
+
+const OFFER = [
+  'Every Pro vertical, starting with the AI chat app',
+  'The source code, installed into your project',
+  'Use it in your own products and in client work',
+  'Valid through the alpha and beta',
 ]
 
 const FAQ = [
@@ -52,12 +61,16 @@ const FAQ = [
     a: 'Yes. Payload Stack is MIT and keeps getting features. Pro is an extra layer of finished products on top of it, not a fence around what is free today.',
   },
   {
-    q: 'When does Pro open?',
-    a: 'When the first vertical is ready to ship. The waitlist hears first, and the votes on this page decide which vertical that is.',
+    q: 'Is it really free?',
+    a: 'Yes, during the alpha and beta, and that is a limited time. No card is asked for. The free licence ends when Pro is released.',
   },
   {
-    q: 'What will it cost?',
-    a: 'Pricing is not set yet. People on the waitlist get it before it is published.',
+    q: 'What happens when the free period ends?',
+    a: 'The free licence ends with it. To keep downloading verticals and updates you will need a paid licence; pricing is not set yet.',
+  },
+  {
+    q: 'What does alpha mean here?',
+    a: 'The AI chat app works end to end and is tested on a fresh Payload Stack project, but options and file layout can still change, and some setups are not covered yet. The documentation says exactly what is tested.',
   },
   {
     q: 'I need a vertical that is not on the list.',
@@ -80,24 +93,56 @@ export default function ProPage() {
           <GridColumns fadeTop />
           <section className="container-content col-grid gap-y-12 py-16 sm:py-20 lg:py-28" aria-labelledby="pro-heading">
             <div className="reveal-load-group lg:col-span-2 lg:pr-12">
-              <Eyebrow className="mb-7">Payload Stack Pro · Waitlist</Eyebrow>
+              <Eyebrow className="mb-7">Payload Stack Pro · Alpha · Free for a limited time</Eyebrow>
               <SplitLoad as="h1" id="pro-heading" className="display-xl text-balance">
                 Start from the product, not the boilerplate.
               </SplitLoad>
               <p className="lead mt-7 max-w-[36rem] text-pretty">
                 Payload Stack gives you sign-in, organizations and billing in one command. Pro adds
-                the product on top: an AI chat app, a marketplace, a course platform or a feedback
-                board, scaffolded into your repository and documented like the rest.
+                the product on top, installed into your repository as code you own. The AI chat app
+                is available now; a marketplace, a course platform and a feedback board follow.
               </p>
               <div className="mt-11 border-t border-border">
+                <ActionRow href="/dashboard/license" meta="€0 during alpha and beta">
+                  Get your free licence
+                </ActionRow>
+                <ActionRow href="/docs/payload-stack-pro">Read the documentation</ActionRow>
                 <ActionRow href="#verticals">See the verticals</ActionRow>
                 <ActionRow href={stack.url} meta="free, MIT">
                   What is in Payload Stack
                 </ActionRow>
               </div>
             </div>
-            <div id="waitlist" className="scroll-mt-header min-w-0 lg:col-span-2">
-              <WaitlistForm id="hero" source="pro:hero" />
+            <div id="offer" className="scroll-mt-header min-w-0 lg:col-span-2">
+              <div className="border border-border bg-bg/60 p-6 backdrop-blur sm:p-8">
+                <p className="label-mono text-accent">Limited-time offer</p>
+                <p className="mt-4 flex items-baseline gap-3">
+                  <span className="display-lg">€0</span>
+                  <span className="text-fg-muted">during alpha and beta</span>
+                </p>
+                <ul className="mt-6 border-t border-border">
+                  {OFFER.map((item) => (
+                    <li key={item} className="border-b border-border py-3 text-[0.9375rem]">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Button href="/dashboard/license" variant="primary" size="lg">
+                    Get your free licence
+                  </Button>
+                  <Button href="/docs/payload-stack-pro" variant="secondary" size="lg">
+                    Read the docs
+                  </Button>
+                </div>
+                <p className="mt-5 text-sm leading-relaxed text-fg-muted">
+                  Sign in with GitHub, no card. The free licence covers the alpha and beta and ends when Pro is released.
+                </p>
+                <div className="mt-6 border-t border-border pt-6">
+                  <p className="label-mono mb-3">Or start from the terminal</p>
+                  <CopyCommand command={NPX_COMMAND} />
+                </div>
+              </div>
             </div>
           </section>
         </ThemeBand>
@@ -115,7 +160,7 @@ export default function ProPage() {
                   id="verticals-heading"
                   eyebrow="The verticals"
                   title="Whole products, one scaffolding step away."
-                  lead="Each vertical is weeks of work you would otherwise write on top of the boilerplate. The waitlist votes decide the order."
+                  lead="Each vertical is weeks of work you would otherwise write on top of the boilerplate. The AI chat app is available now; the votes below decide what comes next."
                 />
               </Reveal>
               <ul className="list-grid mt-14 col-grid">
@@ -123,9 +168,16 @@ export default function ProPage() {
                   <Reveal as="li" key={v.value} index={i} className="list-cell lg:col-span-2">
                     <div className="flex items-start justify-between gap-6">
                       <h3 className="display-sm">{v.label}</h3>
-                      <StatusChip status="planned" />
+                      <StatusChip status={PRO_AVAILABLE.includes(v.value) ? 'alpha' : 'planned'} />
                     </div>
                     <p className="mt-3 max-w-[48ch] text-pretty leading-relaxed text-fg-muted">{v.summary}</p>
+                    {PRO_AVAILABLE.includes(v.value) ? (
+                      <p className="mt-4">
+                        <a href={`/docs/payload-stack-pro/${v.value}`} className="prose-link">
+                          Read the {v.label} docs
+                        </a>
+                      </p>
+                    ) : null}
                   </Reveal>
                 ))}
               </ul>
@@ -174,7 +226,7 @@ export default function ProPage() {
             <GridCross line={1} />
             <div className="container-content">
               <Reveal>
-                <SectionHead id="how-heading" eyebrow="How it will work" title="One licence, the command you already use." />
+                <SectionHead id="how-heading" eyebrow="How it works" title="One licence, the command you already use." />
               </Reveal>
               <ol className="list-grid mt-14 col-grid">
                 {STEPS.map((step, i) => (
@@ -194,7 +246,7 @@ export default function ProPage() {
             <div className="container-content col-grid gap-y-12">
               <div className="lg:col-span-2 lg:pr-12">
                 <Reveal>
-                  <SectionHead id="faq-heading" eyebrow="Questions" title="Before you join." />
+                  <SectionHead id="faq-heading" eyebrow="Questions" title="Before you start." />
                 </Reveal>
                 <dl className="mt-12">
                   {FAQ.map((item, i) => (

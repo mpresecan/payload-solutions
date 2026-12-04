@@ -7,6 +7,8 @@ export const paths = {
   /** The Pro page is where plans are presented; emails link to it as the pricing page. */
   pricing: '/pro',
   pro: '/pro',
+  /** Where a terminal sends the browser to be approved (create-payload-stack's Pro step). */
+  proConnect: '/pro/connect',
   docs: '/docs',
   legal: (slug: string) => `/legal/${slug}`,
 
@@ -33,6 +35,7 @@ export const paths = {
     organizationPeople: '/dashboard/organization/people',
     organizationBilling: '/dashboard/organization/billing',
     admin: '/dashboard/admin',
+    license: '/dashboard/license',
   },
 
   /** Payload's admin panel: the back office. */

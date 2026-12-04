@@ -2,6 +2,7 @@ import { cn } from '@/lib/cn'
 
 const LABELS: Record<string, string> = {
   available: 'Available',
+  alpha: 'Alpha',
   'in-progress': 'In progress',
   planned: 'Planned',
   shipped: 'Shipped',
@@ -10,7 +11,7 @@ const LABELS: Record<string, string> = {
 
 /** Small mono status label. Accent only for things you can use today. */
 export function StatusChip({ status, className }: { status: string; className?: string }) {
-  const live = status === 'available' || status === 'shipped'
+  const live = status === 'available' || status === 'shipped' || status === 'alpha'
   return (
     <span
       className={cn(

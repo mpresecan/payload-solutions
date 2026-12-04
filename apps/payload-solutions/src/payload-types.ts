@@ -80,6 +80,8 @@ export interface Config {
     'case-studies': CaseStudy;
     'contact-submissions': ContactSubmission;
     'pro-waitlist': ProWaitlist;
+    'pro-licenses': ProLicense;
+    'pro-cli-requests': ProCliRequest;
     media: Media;
     'transactional-emails': TransactionalEmail;
     'email-log': EmailLog;
@@ -120,6 +122,8 @@ export interface Config {
     'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
     'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
     'pro-waitlist': ProWaitlistSelect<false> | ProWaitlistSelect<true>;
+    'pro-licenses': ProLicensesSelect<false> | ProLicensesSelect<true>;
+    'pro-cli-requests': ProCliRequestsSelect<false> | ProCliRequestsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'transactional-emails': TransactionalEmailsSelect<false> | TransactionalEmailsSelect<true>;
     'email-log': EmailLogSelect<false> | EmailLogSelect<true>;
@@ -754,6 +758,50 @@ export interface ProWaitlist {
   consentedAt?: string | null;
   consentPolicyVersion?: string | null;
   status?: ('waiting' | 'invited' | 'customer' | 'removed') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-licenses".
+ */
+export interface ProLicense {
+  id: number;
+  user: number | User;
+  /**
+   * The account email when the licence was claimed.
+   */
+  email?: string | null;
+  plan: 'alpha';
+  status: 'active' | 'revoked';
+  key: string;
+  claimedAt: string;
+  /**
+   * Optional. The licence stops working after this moment. Empty means no end date of its own.
+   */
+  expiresAt?: string | null;
+  /**
+   * Last download with this licence.
+   */
+  lastUsedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-cli-requests".
+ */
+export interface ProCliRequest {
+  id: number;
+  deviceCodeHash: string;
+  userCode: string;
+  status: 'pending' | 'approved' | 'used';
+  user?: (number | null) | User;
+  /**
+   * What the terminal called itself.
+   */
+  client?: string | null;
+  expiresAt: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -1508,6 +1556,14 @@ export interface PayloadLockedDocument {
         value: number | ProWaitlist;
       } | null)
     | ({
+        relationTo: 'pro-licenses';
+        value: number | ProLicense;
+      } | null)
+    | ({
+        relationTo: 'pro-cli-requests';
+        value: number | ProCliRequest;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -1848,6 +1904,36 @@ export interface ProWaitlistSelect<T extends boolean = true> {
   consentedAt?: T;
   consentPolicyVersion?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-licenses_select".
+ */
+export interface ProLicensesSelect<T extends boolean = true> {
+  user?: T;
+  email?: T;
+  plan?: T;
+  status?: T;
+  key?: T;
+  claimedAt?: T;
+  expiresAt?: T;
+  lastUsedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pro-cli-requests_select".
+ */
+export interface ProCliRequestsSelect<T extends boolean = true> {
+  deviceCodeHash?: T;
+  userCode?: T;
+  status?: T;
+  user?: T;
+  client?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

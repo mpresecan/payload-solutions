@@ -22,6 +22,7 @@ npx create-payload-stack@latest [name] [options]
 | `--scheduler` / `--no-scheduler` | Scheduled and recurring actions with [Action Scheduler](/docs/plugins/payload-action-scheduler) | prompt (on) |
 | `--runner <kind>` | `clock`, `vercel`, `server`, `later` — what runs the job queue. Asked only with a scheduler; see [Scheduled actions](/docs/payload-stack/scheduling#runners) | prompt (clock) |
 | `--agents <list>` | Comma-separated: `claude`, `codex`, `cursor`, or `none` — skills and MCP servers for your coding agents; see [Agentic development](/docs/payload-stack/agents) | prompt (all three) |
+| `--pro <vertical>` | `ai-chat` or `none` — a [Payload Stack Pro](/docs/payload-stack-pro) vertical installed on top of the scaffold; signs you in through the browser the first time. Free during the alpha | prompt (none) |
 | `--use-pnpm`, `--use-npm`, `--use-yarn`, `--use-bun` | Package manager | detected |
 | `--no-install` | Skip dependency installation | install |
 | `--no-git` | Skip `git init` | init |
@@ -58,3 +59,13 @@ npx create-payload-stack@latest ridgeline \
 - `.env` from `.env.example`, with `DATABASE_URL`, a generated `PAYLOAD_SECRET` and `BETTER_AUTH_SECRET`, `NEXT_PUBLIC_APP_URL`, and — with a scheduler — a generated `CRON_SECRET` (and `RUN_JOBS_IN_PROCESS` for `--runner server`).
 
 The template itself is downloaded from the `templates/payload-stack` directory of the [payload-solutions repository](https://github.com/mpresecan/payload-solutions), exactly like `create-payload-app` downloads Payload's templates.
+
+## Payload Stack Pro
+
+The last prompt offers the [Pro verticals](/docs/payload-stack-pro), finished products installed on top of the scaffold. For a project that already exists, the same command has a `pro` subcommand:
+
+```bash
+npx create-payload-stack@latest pro add ai-chat
+```
+
+See [Installing a vertical](/docs/payload-stack-pro/installing).

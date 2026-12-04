@@ -26,8 +26,10 @@ import {
   Media,
   Organizations,
   Plugins,
-  Products,
+  ProCliRequests,
+  ProLicenses,
   ProWaitlist,
+  Products,
   RoadmapItems,
   Users,
 } from '@/collections'
@@ -257,6 +259,8 @@ export default buildConfig({
     CaseStudies,
     ContactSubmissions,
     ProWaitlist,
+    ProLicenses,
+    ProCliRequests,
     Media,
     // Accounts (Payload Stack).
     Users,
