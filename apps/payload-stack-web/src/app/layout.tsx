@@ -4,7 +4,7 @@ import { GeistMono } from 'geist/font/mono'
 import { brands } from '@payload-solutions/brand'
 import { FamilyBar } from '@payload-solutions/brand/family-bar'
 import { ConsentRoot } from '@/components/consent/consent-root'
-import { JsonLd, ORGANIZATION_ID, organizationLd } from '@payload-solutions/brand/json-ld'
+import { JsonLd, ORGANIZATION_ID, organizationLd, websiteLd } from '@payload-solutions/brand/json-ld'
 
 import './globals.css'
 import { CLIP_CDN } from '@payload-solutions/brand/clips'
@@ -85,17 +85,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href={CLIP_CDN} />
       </head>
       <body className="min-h-dvh bg-bg text-fg antialiased">
-        {/* The product as software for search engines: free, MIT, published by Payload Solutions. */}
+        {/* The site, and the product as software: free, MIT, published by Payload Solutions. */}
         <JsonLd
           data={{
             '@context': 'https://schema.org',
             '@graph': [
+              websiteLd(brand),
               {
                 '@type': 'SoftwareApplication',
                 '@id': `${brand.url}/#software`,
                 name: brand.name,
                 description: brand.description,
                 url: brand.url,
+                image: `${brand.url}/opengraph-image`,
+                sameAs: brand.githubSource,
                 applicationCategory: 'DeveloperApplication',
                 operatingSystem: 'Any',
                 license: `${brand.github}/blob/main/LICENSE`,

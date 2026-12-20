@@ -134,6 +134,6 @@
     "url": "https://github.com/mpresecan/payload-solutions.git",
     "directory": "packages/plugin-action-scheduler"
   },
-  "homepage": "https://payload.solutions/docs/plugins/payload-emails",
+  "homepage": "https://payload.solutions/docs/plugins/payload-action-scheduler",
   "author": "Payload Solutions (Fortbit d.o.o.)"
 }

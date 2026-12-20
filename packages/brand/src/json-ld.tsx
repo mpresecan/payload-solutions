@@ -1,4 +1,4 @@
-import { GITHUB_REPO_URL, SOLUTIONS_URL, X_URL, brands } from './brands'
+import { GITHUB_REPO_URL, SOLUTIONS_URL, X_URL, type Brand, brands } from './brands'
 
 /*
   Structured data (schema.org JSON-LD) for search engines and AI answer engines.
@@ -23,6 +23,41 @@ export function organizationLd() {
     description: brands.solutions.description,
     email: 'hello@payload.solutions',
     sameAs: [GITHUB_REPO_URL, X_URL],
+  }
+}
+
+/**
+ * The site itself. Google reads `name` and `alternateName` on the home page to pick the site name
+ * shown above a result; the bare domain comes last, as the fallback Google asks for.
+ */
+export function websiteLd(brand: Brand) {
+  return {
+    '@type': 'WebSite',
+    '@id': `${brand.url}/#website`,
+    url: brand.url,
+    name: brand.name,
+    alternateName: brand.domain,
+    description: brand.description,
+    publisher: { '@id': ORGANIZATION_ID },
+  }
+}
+
+/** One step of a breadcrumb trail. `url` is absolute. */
+export interface Crumb {
+  name: string
+  url: string
+}
+
+/** The trail from the section down to the page. Google needs at least two steps. */
+export function breadcrumbLd(crumbs: Crumb[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
   }
 }
 

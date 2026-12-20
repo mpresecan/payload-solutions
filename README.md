@@ -12,6 +12,8 @@ Open-source products, plugins and websites for teams building SaaS on [Payload C
 | `packages/plugin-*` | Payload plugins (consent, emails, Vercel integration, action scheduler, Resend broadcasts) | npm `@payload-solutions/*` |
 | `docs/` | MDX documentation rendered by payload.solutions | payload.solutions/docs |
 
+Websites: [payload.solutions](https://payload.solutions) · [payloadstack.com](https://payloadstack.com) · Documentation: [payload.solutions/docs](https://payload.solutions/docs)
+
 ## Plugins
 
 <table>

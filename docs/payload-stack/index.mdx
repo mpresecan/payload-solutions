@@ -1,6 +1,7 @@
 ---
 title: Payload Stack
-description: The SaaS boilerplate for Payload CMS.
+seoTitle: 'Payload Stack docs: SaaS on Payload CMS'
+description: 'What Payload Stack ships on Payload CMS 3 and Next.js 16: Better Auth, organizations, Stripe billing, a shadcn/ui dashboard and agent-ready rules.'
 ---
 
 <Clip id="stack-launch-film-v2" />
@@ -22,6 +23,8 @@ Everything product-specific is declared once in `src/stack.config.ts` and valida
 npx create-payload-stack@latest
 ```
 
+## Where to start
+
 <Cards>
   <Card title="Getting started" href="/docs/payload-stack/getting-started" description="Scaffold, run, create your admin, sign up." />
   <Card title="Agentic development" href="/docs/payload-stack/agents" description="AGENTS.md, skills, MCP servers and pnpm verify." />
@@ -34,11 +37,15 @@ npx create-payload-stack@latest
 
 | Dependency | Version | Notes |
 | --- | --- | --- |
-| Payload | 3.91 | Payload 4 is canary-only and not yet supported by payload-auth. Migration is on the [roadmap](https://payload.solutions/#roadmap). |
+| Payload | 3.91 | Payload 4 is in beta and not yet supported by payload-auth. Migration is on the [roadmap](https://payload.solutions/#roadmap). |
 | Next.js | 16.3 | App Router, Turbopack |
 | Better Auth | 1.7 | via payload-auth 3.0 |
 | Better Auth UI | 1.7 | shadcn registry components, vendored into `src/components/auth` |
 | shadcn/ui | radix-nova style | Tailwind v4 |
+
+## Is it right for your project?
+
+[When to choose Payload Stack](https://payloadstack.com/when-to-choose) says when it fits, and when another starter fits better.
 
 ## License
 

@@ -18,7 +18,7 @@ import { Reveal } from '@/components/reveal'
  */
 export function Statement() {
   return (
-    <section className="hairline-t relative" aria-label="About Payload Solutions">
+    <section className="hairline-t relative overflow-x-clip" aria-label="About Payload Solutions">
       <GridCross line={1} />
       <div className="container-content col-grid py-section lg:items-center">
         <Reveal className="lg:col-span-2 lg:pr-12">

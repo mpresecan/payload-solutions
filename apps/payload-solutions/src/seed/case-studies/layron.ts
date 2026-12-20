@@ -11,7 +11,7 @@ export const layronCaseStudy = {
   title: 'Six months on extraction. Three weeks to a product that beat it.',
   slug: 'layron',
   client: 'Layer Finance · Layron',
-  clientUrl: 'https://www.layron.ai',
+  clientUrl: 'https://layron.ai',
   publishedAt: '2026-10-26T09:00:00.000Z',
   featured: true,
   summary:
@@ -37,7 +37,7 @@ export const layronCaseStudy = {
     text: 'We measured 80% time saved during deal onboarding.',
     author: 'Kurt Praszl',
     role: 'Head of Investment, Layer Finance',
-    sourceUrl: 'https://www.layron.ai',
+    sourceUrl: 'https://layron.ai',
   },
   cta: {
     title: 'Months in, and the hard part still isn’t working?',
@@ -49,7 +49,7 @@ export const layronCaseStudy = {
       '[Layer Finance](https://www.layerfinance.com) works on the institutional side of real estate. It sources off-market deals for investors, arranges senior debt, mezzanine and equity for sponsors, and structures real estate into securities, from offices in Baar and Vienna.',
     ),
     p(
-      'Underneath all of it sits [Layron](https://www.layron.ai), Layer Finance’s own AI workspace for deal teams. A deal comes in and Layron turns it into an investor-ready brief. It sorts the data room, reads the rent rolls, leases and financials, flags the risks, scores the deal against the investor’s criteria and drafts the fact sheet. Every figure can be traced back to the page it came from. Layer Finance runs its own business on it and licenses it to other deal teams.',
+      'Underneath all of it sits [Layron](https://layron.ai), Layer Finance’s own AI workspace for deal teams. A deal comes in and Layron turns it into an investor-ready brief. It sorts the data room, reads the rent rolls, leases and financials, flags the risks, scores the deal against the investor’s criteria and drafts the fact sheet. Every figure can be traced back to the page it came from. Layer Finance runs its own business on it and licenses it to other deal teams.',
     ),
 
     h2('Everything depends on extraction'),

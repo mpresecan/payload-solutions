@@ -1,5 +1,6 @@
 ---
 title: Recipes
+seoTitle: 'Transactional Emails for Payload: recipes'
 description: Better Auth callbacks, migrating from hard-coded templates, localized copy, generated tables, renaming safely, and testing.
 ---
 
@@ -195,3 +196,9 @@ await payload.emails.send('weekly-digest', { input: { user: user.id }, queue: tr
 ```
 
 Useful in scripts, cron jobs and workers. `queue: true` keeps the script fast and lets the worker retry.
+
+## Next
+
+- [Transactional Emails in Payload Stack](/docs/payload-stack/emails): the SaaS boilerplate ships with this plugin already connected.
+- [All plugins](/docs/plugins): the others, with their release status.
+- [Tell us](https://payload.solutions/#contact) what is missing, or have us build it into your project.

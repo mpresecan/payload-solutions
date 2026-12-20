@@ -1,5 +1,6 @@
 ---
 title: Recipes & troubleshooting
+seoTitle: 'Cookie Consent for Payload: recipes, fixes'
 description: Common tasks, from building your own banner to gating server-side analytics, and the handful of things that usually go wrong.
 ---
 
@@ -217,3 +218,9 @@ A cache in front of Payload is ignoring the `vary` header. Add the country heade
 
 **Dev server cannot resolve `./types.js` and friends.**
 Turbopack does not follow the plugin template's `.js` → `.tsx` import convention across a workspace. Run the dev app with `next dev dev --webpack`, which honours `resolve.extensionAlias`.
+
+## Next
+
+- [Cookie Consent in Payload Stack](/docs/payload-stack/legal): the SaaS boilerplate ships with this plugin already connected.
+- [All plugins](/docs/plugins): the others, with their release status.
+- [Tell us](https://payload.solutions/#contact) what is missing, or have us build it into your project.

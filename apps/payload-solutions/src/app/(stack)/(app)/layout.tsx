@@ -4,7 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
-import { paths } from '@/lib/paths'
+import { PATHNAME_HEADER, paths } from '@/lib/paths'
 import { getPayloadClient } from '@/lib/payload'
 import { getQueryClient } from '@/lib/query-client'
 
@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const session = await ensureSessionServer(queryClient, payload.betterAuth, { headers: requestHeaders })
   if (!session) {
-    const current = requestHeaders.get('x-invoke-path') ?? paths.dashboard.home
+    const current = requestHeaders.get(PATHNAME_HEADER) ?? paths.dashboard.home
     redirect(`${paths.auth.signIn}?redirectTo=${encodeURIComponent(current)}`)
   }
 

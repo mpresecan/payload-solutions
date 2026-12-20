@@ -7,8 +7,8 @@ import { brands } from '@payload-solutions/brand'
   that page. changeFrequency and priority are left out because Google ignores them.
 */
 const PAGES: { path: string; lastModified: string }[] = [
-  { path: '', lastModified: '2026-11-16' },
-  { path: '/when-to-choose', lastModified: '2026-11-16' },
+  { path: '', lastModified: '2026-12-20' },
+  { path: '/when-to-choose', lastModified: '2026-12-20' },
   { path: '/legal/privacy', lastModified: '2026-10-25' },
   { path: '/legal/cookies', lastModified: '2026-10-25' },
   { path: '/legal/terms', lastModified: '2026-10-25' },

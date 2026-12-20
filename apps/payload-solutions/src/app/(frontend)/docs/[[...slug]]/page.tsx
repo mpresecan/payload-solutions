@@ -10,7 +10,11 @@ import {
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { GITHUB_REPO_URL, X_HANDLE, brands } from '@payload-solutions/brand'
+import { JsonLd } from '@payload-solutions/brand/json-ld'
 
+import { docsPageLd } from '@/lib/docs-json-ld'
+import { markdownPath } from '@/lib/llm-text'
+import { pageTitle } from '@/lib/seo'
 import { source } from '@/lib/source'
 import { getMDXComponents } from '@/mdx-components'
 
@@ -23,10 +27,12 @@ export default async function DocPage({ params }: Params) {
 
   const MDX = page.data.body
   const editUrl = `${GITHUB_REPO_URL}/blob/main/docs/${page.path}`
-  const markdownUrl = `${GITHUB_REPO_URL.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/main/docs/${page.path}`
+  const markdownUrl = markdownPath(page)
+  const jsonLd = docsPageLd(page)
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
+      {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <div className="flex flex-wrap justify-end gap-2">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={editUrl} />
@@ -58,13 +64,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   // falls back to `summary`, and the card renders as a small square thumbnail. Only the
   // twitter IMAGES are inherited, from openGraph.
   const image = ['/docs-og', ...(slug ?? []), 'image.png'].join('/')
-  const title = page.data.title
+  // The sidebar's "Configuration" is seven different pages in search results; seoTitle names this one.
+  const title = page.data.seoTitle ?? page.data.title
   const description = page.data.description
 
   return {
-    title,
+    title: pageTitle(title),
     description,
-    alternates: { canonical: page.url },
+    alternates: { canonical: page.url, types: { 'text/markdown': markdownPath(page) } },
     openGraph: {
       type: 'article',
       siteName: brands.solutions.name,

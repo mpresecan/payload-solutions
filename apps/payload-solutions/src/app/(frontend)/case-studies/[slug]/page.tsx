@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import { X_HANDLE, brands } from '@payload-solutions/brand'
-import { JsonLd, ORGANIZATION_ID } from '@payload-solutions/brand/json-ld'
+import { JsonLd, ORGANIZATION_ID, breadcrumbLd } from '@payload-solutions/brand/json-ld'
 import { GridColumns } from '@payload-solutions/brand/grid-columns'
 import { GridCross } from '@payload-solutions/brand/crosshairs'
 import { ActionRow, Eyebrow } from '@payload-solutions/brand/lattice'
@@ -15,6 +15,7 @@ import { Reveal } from '@/components/reveal'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { formatPublished, getCaseStudy, listCaseStudies } from '@/lib/case-studies'
+import { metaDescription } from '@/lib/seo'
 import { Contact } from '@/sections/contact'
 
 export const revalidate = 300
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     // Short enough for search results; the outcome headline is the og:title and the H1.
     title: `${study.client} case study`,
-    description: study.summary,
+    description: metaDescription(study.summary),
     alternates: { canonical: url },
     openGraph: {
       type: 'article',
@@ -76,21 +77,38 @@ export default async function CaseStudyPage({ params }: Params) {
     { label: 'Engagement', value: study.engagement },
   ]
   const quote = study.quote?.text ? study.quote : null
+  const others = (await listCaseStudies()).filter((other) => other.slug !== study.slug).slice(0, 3)
+  const url = `${brands.solutions.url}/case-studies/${study.slug}`
 
   return (
     <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: study.title,
-          description: study.summary,
-          url: `${brands.solutions.url}/case-studies/${study.slug}`,
-          datePublished: study.publishedAt,
-          dateModified: study.updatedAt,
-          ...(study.author && { author: { '@type': 'Person', name: study.author } }),
-          publisher: { '@id': ORGANIZATION_ID },
-          about: { '@type': 'Organization', name: study.client, ...(study.clientUrl && { url: study.clientUrl }) },
+          '@graph': [
+            breadcrumbLd([
+              { name: 'Case studies', url: `${brands.solutions.url}/case-studies` },
+              { name: study.client, url },
+            ]),
+            {
+              '@type': 'Article',
+              '@id': `${url}#article`,
+              headline: study.title,
+              description: study.summary,
+              url,
+              mainEntityOfPage: url,
+              // ./card.png, not ./opengraph-image: Next appends a hash to that one's URL.
+              image: `${url}/card.png`,
+              datePublished: study.publishedAt,
+              dateModified: study.updatedAt,
+              inLanguage: 'en',
+              isPartOf: { '@id': `${brands.solutions.url}/#website` },
+              ...(study.author && { author: { '@type': 'Person', name: study.author } }),
+              publisher: { '@id': ORGANIZATION_ID },
+              // Thing, not Organization: `client` can name a company and its product together.
+              about: { '@type': 'Thing', name: study.client, ...(study.clientUrl && { url: study.clientUrl }) },
+            },
+          ],
         }}
       />
       <SiteHeader />
@@ -200,6 +218,11 @@ export default async function CaseStudyPage({ params }: Params) {
                   <div className="mt-6 border-t border-border">
                     <ActionRow href="#contact">Start a project</ActionRow>
                     <ActionRow href={brands.stack.url}>See Payload Stack</ActionRow>
+                    {others.map((other) => (
+                      <ActionRow key={other.id} href={`/case-studies/${other.slug}`}>
+                        {other.client} case study
+                      </ActionRow>
+                    ))}
                   </div>
                 </div>
               </aside>

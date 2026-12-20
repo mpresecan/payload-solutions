@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { NPX_COMMAND, brands } from '@payload-solutions/brand'
+import { NPX_COMMAND, X_HANDLE, brands } from '@payload-solutions/brand'
+import { JsonLd, ORGANIZATION_ID } from '@payload-solutions/brand/json-ld'
 import { CrtGrain } from '@payload-solutions/brand/crt-grain'
 import { GridCross } from '@payload-solutions/brand/crosshairs'
 import { GridColumns } from '@payload-solutions/brand/grid-columns'
@@ -13,16 +14,23 @@ import { Button } from '@/components/site-button'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { StatusChip } from '@/components/status-chip'
-import { PRO_AVAILABLE, PRO_VERTICALS } from '@/lib/pro'
+import { PRO_AVAILABLE, PRO_SOFTWARE_ID, PRO_VERTICALS } from '@/lib/pro'
 import { WaitlistForm } from '@/sections/pro/waitlist-form'
 
 const stack = brands.stack
 
+const TITLE = 'Payload Stack Pro: SaaS products as code'
+const DESCRIPTION =
+  'Payload Stack Pro adds a finished product to Payload Stack as source code you own. The AI chat app is in alpha, with a free licence for a limited time.'
+
 export const metadata: Metadata = {
-  title: 'Payload Stack Pro: complete SaaS verticals on Payload CMS, free during alpha and beta',
-  description:
-    'Payload Stack Pro installs whole products on top of the free Payload Stack, as source code you own. The AI chat app is available now, and the licence is free for a limited time, during the alpha and beta.',
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
   alternates: { canonical: '/pro' },
+  // openGraph and twitter replace the layout's objects rather than merging, so everything they
+  // carry is restated (see the docs page). The image is ./opengraph-image.tsx.
+  openGraph: { type: 'website', siteName: brands.solutions.name, url: '/pro', title: TITLE, description: DESCRIPTION },
+  twitter: { card: 'summary_large_image', site: X_HANDLE, creator: X_HANDLE, title: TITLE, description: DESCRIPTION },
 }
 
 const FREE = [
@@ -87,6 +95,31 @@ const FAQ = [
 export default function ProPage() {
   return (
     <>
+      {/* The offer says what the page says: €0 now, and not for ever. When Pro gets a price,
+          change it here in the same commit as the copy. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          '@id': PRO_SOFTWARE_ID,
+          name: 'Payload Stack Pro',
+          description: DESCRIPTION,
+          url: `${brands.solutions.url}/pro`,
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'Any',
+          creativeWorkStatus: 'Alpha',
+          softwareRequirements: stack.name,
+          softwareHelp: { '@type': 'CreativeWork', url: `${brands.solutions.docsUrl}/payload-stack-pro` },
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'EUR',
+            url: `${brands.solutions.url}/pro`,
+            description: 'Free licence for a limited time, during the alpha and beta. It ends when Pro is released.',
+          },
+          publisher: { '@id': ORGANIZATION_ID },
+        }}
+      />
       <SiteHeader />
       <main id="main" className="flex-1" data-brand="stack">
         <ThemeBand theme="dark" as="div" className="relative -mt-header pt-header">

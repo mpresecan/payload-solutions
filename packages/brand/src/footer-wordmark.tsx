@@ -171,6 +171,8 @@ export function FooterWordmark({
   const reduced = useReducedMotionSafe()
   const [textW, setTextW] = useState(() => estimateWidth(b.word))
   const [lit, setLit] = useState(false)
+  // The grain tile is 328 KB and only this block paints it, so it is fetched on approach.
+  const [near, setNear] = useState(false)
 
   const mark = markGeometry(crop)
   const markTransform = `translate(${mark.tx.toFixed(2)} ${mark.ty.toFixed(2)}) scale(${mark.scale.toFixed(4)})`
@@ -179,6 +181,21 @@ export function FooterWordmark({
 
   // Replace the estimate with the real advance width once Geist has loaded. Vertical metrics are
   // fixed above, so only the width (and therefore the aspect ratio) ever changes.
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        setNear(true)
+        observer.disconnect()
+      },
+      { rootMargin: '800px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   useEffect(() => {
     const el = textRef.current
     if (!el) return
@@ -388,7 +405,7 @@ export function FooterWordmark({
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          backgroundImage: "var(--wordmark-grain, url('/noise.png'))",
+          backgroundImage: near ? "var(--wordmark-grain, url('/noise.png'))" : undefined,
           backgroundRepeat: 'repeat',
           backgroundSize: 'auto',
           opacity: 'var(--wordmark-grain-opacity, 0.6)',

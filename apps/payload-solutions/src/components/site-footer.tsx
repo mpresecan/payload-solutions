@@ -32,6 +32,7 @@ const COLUMNS: Array<{ title: string; links: FooterLink[]; theme?: boolean }> = 
     title: 'Products',
     links: [
       { label: 'Payload Stack', href: brands.stack.url },
+      { label: 'Payload Stack Pro', href: '/pro' },
       { label: 'Payload Clock', href: brands.clock.url, soon: true },
       { label: 'Plugins', href: '/#plugins' },
       { label: 'Roadmap', href: '/#roadmap' },
@@ -42,6 +43,7 @@ const COLUMNS: Array<{ title: string; links: FooterLink[]; theme?: boolean }> = 
     links: [
       { label: 'Documentation', href: '/docs' },
       { label: 'Payload Stack docs', href: '/docs/payload-stack' },
+      { label: 'Plugin docs', href: '/docs/plugins' },
       { label: 'MIT License', href: `${solutions.github}/blob/main/LICENSE` },
     ],
   },

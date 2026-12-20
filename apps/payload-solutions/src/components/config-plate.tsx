@@ -93,7 +93,11 @@ export function ConfigPlate({ className }: { className?: string }) {
           <span className="font-mono text-xs text-fg-muted">src/payload.config.ts</span>
           <span className="label-mono">TypeScript</span>
         </div>
-        <pre className="code-block p-4 text-[0.75rem] sm:p-6 sm:text-[0.8125rem] lg:[mask-image:linear-gradient(to_right,#000_86%,transparent_99%)]">
+        <pre
+          tabIndex={0}
+          role="region"
+          aria-label="payload.config.ts"
+          className="code-block p-4 text-[0.75rem] sm:p-6 sm:text-[0.8125rem] lg:[mask-image:linear-gradient(to_right,#000_86%,transparent_99%)]">
           <code>
             {LINES.map((line, i) => (
               <span key={i}>

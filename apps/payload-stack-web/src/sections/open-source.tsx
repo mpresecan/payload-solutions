@@ -31,7 +31,7 @@ export function OpenSource() {
             <ActionRow href={brand.github}>GitHub repository</ActionRow>
             <ActionRow href={brand.docsUrl}>Documentation</ActionRow>
             <ActionRow href={X_URL}>Follow @PayloadStack on X</ActionRow>
-            <ActionRow href={`${SOLUTIONS_URL}/pro`} meta="waitlist">
+            <ActionRow href={`${SOLUTIONS_URL}/pro`} meta="free in alpha">
               Payload Stack Pro
             </ActionRow>
             <ActionRow href={`${SOLUTIONS_URL}/case-studies`}>Case studies</ActionRow>

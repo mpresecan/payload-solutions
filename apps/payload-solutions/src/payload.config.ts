@@ -245,7 +245,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     components: {
-      providers: [{ path: '@/components/reveal', exportName: 'PostHogIdentify' }],
+      providers: [{ path: '@/components/posthog-identify', exportName: 'PostHogIdentify' }],
     },
     meta: {
       titleSuffix: ` | ${stack.name}`,

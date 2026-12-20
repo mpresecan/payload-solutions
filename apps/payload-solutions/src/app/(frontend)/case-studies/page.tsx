@@ -15,7 +15,7 @@ import { Contact } from '@/sections/contact'
 export const revalidate = 300
 
 export const metadata: Metadata = {
-  title: 'Case studies',
+  title: 'Payload CMS case studies',
   description:
     'Products we built on Payload CMS, for clients and for ourselves: what was stuck, what we shipped and how long it took.',
   alternates: { canonical: '/case-studies' },

@@ -93,6 +93,7 @@ export function Products({ products }: { products: Product[] }) {
                       rel="noreferrer noopener"
                       className="inline-flex items-center gap-1 text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                     >
+                      <span className="sr-only">{product.name} </span>
                       Website <ArrowUpRight size={14} weight="bold" aria-hidden />
                     </a>
                   ) : null}
@@ -101,6 +102,7 @@ export function Products({ products }: { products: Product[] }) {
                       href={product.docsPath}
                       className="inline-flex items-center gap-1 text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                     >
+                      <span className="sr-only">{product.name} </span>
                       Documentation
                     </Link>
                   ) : null}

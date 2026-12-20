@@ -226,7 +226,11 @@ export function Config() {
                 <span className="font-mono text-xs text-fg-muted">src/stack.config.ts</span>
                 <span className="font-mono text-xs text-fg-subtle">TypeScript</span>
               </div>
-              <pre className="code-block p-4 text-[0.75rem] sm:p-6 sm:text-[0.8125rem] lg:p-8">
+              <pre
+                tabIndex={0}
+                role="region"
+                aria-label="stack.config.ts"
+                className="code-block p-4 text-[0.75rem] sm:p-6 sm:text-[0.8125rem] lg:p-8">
                 <code>
                   {LINES.map((line, i) => (
                     <span key={i}>

@@ -7,7 +7,7 @@ import { brands } from '@payload-solutions/brand'
 import { CLIP_CDN } from '@payload-solutions/brand/clips'
 import { FamilyBar } from '@payload-solutions/brand/family-bar'
 import { ConsentRoot } from '@/components/consent/consent-root'
-import { JsonLd, ORGANIZATION_ID, organizationLd } from '@payload-solutions/brand/json-ld'
+import { JsonLd, organizationLd, websiteLd } from '@payload-solutions/brand/json-ld'
 
 import './globals.css'
 
@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   description: brand.description,
   applicationName: brand.name,
   keywords: ['Payload CMS', 'Payload plugins', 'Payload SaaS', 'Payload Stack', 'Payload agency', 'Better Auth Payload'],
-  openGraph: { type: 'website', siteName: brand.name, title: brand.tagline, description: brand.description, url: brand.url },
+  // No `url`: every page inherits this object, and they would all claim to be the home page.
+  // Crawlers fall back to the canonical, which each page sets for itself.
+  openGraph: { type: 'website', siteName: brand.name, title: brand.tagline, description: brand.description },
   twitter: { card: 'summary_large_image', site: brand.twitter, creator: brand.twitter, title: brand.tagline, description: brand.description },
   robots: { index: true, follow: true },
 }
@@ -54,17 +56,7 @@ export default function FrontendLayout({ children }: { children: ReactNode }) {
         <JsonLd
           data={{
             '@context': 'https://schema.org',
-            '@graph': [
-              organizationLd(),
-              {
-                '@type': 'WebSite',
-                '@id': `${brand.url}/#website`,
-                url: brand.url,
-                name: brand.name,
-                description: brand.description,
-                publisher: { '@id': ORGANIZATION_ID },
-              },
-            ],
+            '@graph': [organizationLd(), websiteLd(brand)],
           }}
         />
         {/* Family strip above the header; opens only on overscroll past the top. */}

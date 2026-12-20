@@ -1,6 +1,8 @@
 import { loader } from 'fumadocs-core/source'
 import type { Folder, Node } from 'fumadocs-core/page-tree'
+import { pageSchema } from 'fumadocs-core/source/schema'
 import { defineDocs } from 'fumadocs-mdx/macro'
+import { z } from 'zod'
 
 /**
  * All product documentation lives in the monorepo's /docs directory (MDX) and is rendered at
@@ -8,6 +10,18 @@ import { defineDocs } from 'fumadocs-mdx/macro'
  */
 const docs = defineDocs({
   dir: '../../docs',
+  docs: {
+    /**
+     * `title` names a page inside its product ("Configuration") for the sidebar and the H1.
+     * `seoTitle` is the same page named on its own, for search results and shared links, where
+     * seven pages called "Configuration" cannot be told apart.
+     */
+    schema: pageSchema.extend({ seoTitle: z.string().max(45).optional() }),
+    // Serves every page as Markdown at /docs/<page>.md (src/lib/llm-text.ts).
+    postprocess: { includeProcessedMarkdown: true },
+    // From git. Only published when the clone has full history: see DOCS_DATES_TRUSTED.
+    lastModified: true,
+  },
 })
 
 const isRootFolder = (node: Node): node is Folder => node.type === 'folder' && Boolean(node.root)

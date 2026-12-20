@@ -150,6 +150,8 @@ export function CliTranscript({
   return (
     <pre
       className={`code-block border border-border bg-surface p-5 text-[0.75rem] sm:p-6 sm:text-[0.8125rem] ${className ?? ''}`}
+      tabIndex={0}
+      role="region"
       aria-label="Terminal transcript of create-payload-stack"
     >
       <code>{TRANSCRIPTS[variant].map(renderLine)}</code>

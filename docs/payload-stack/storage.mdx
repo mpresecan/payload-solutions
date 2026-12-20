@@ -1,6 +1,7 @@
 ---
 title: Media storage
-description: Local disk, Vercel Blob, S3, Cloudflare R2, Azure, Google Cloud Storage or Uploadthing.
+seoTitle: Media storage adapters in Payload Stack
+description: Store Payload Stack uploads in Vercel Blob, S3, Cloudflare R2, Azure, Google Cloud Storage or Uploadthing, with the environment variables each needs.
 ---
 
 Uploads (avatars, organization logos, anything in the `media` collection) are written to `./media` on local disk unless a storage adapter is configured. Local disk is fine in development. On Vercel and other hosts with an ephemeral filesystem the files disappear on the next deploy, so pick an adapter before you go live.

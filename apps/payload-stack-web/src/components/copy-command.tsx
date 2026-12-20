@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Copy } from '@phosphor-icons/react'
+import { Check, Copy, X } from '@phosphor-icons/react'
 import { NPX_COMMAND } from '@payload-solutions/brand'
 import { SlideFaces } from '@payload-solutions/brand/lattice'
-import posthog from 'posthog-js'
+import { capture, log } from '@/lib/analytics'
 import { cn } from '@/lib/cn'
 
 const AT = NPX_COMMAND.lastIndexOf('@')
@@ -59,12 +59,12 @@ export function CopyCommand({ className, variant = 'box', size = 'md' }: CopyCom
       }
       setFailed(false)
       setCopied(true)
-      posthog.capture('scaffold_command_copied', { display_variant: variant })
-      posthog.logger.info('scaffold command copied', { display_variant: variant })
+      capture('scaffold_command_copied', { display_variant: variant })
+      log('info', 'scaffold command copied', { display_variant: variant })
     } catch {
       setFailed(true)
       setCopied(false)
-      posthog.logger.warn('scaffold command copy failed', { display_variant: variant })
+      log('warn', 'scaffold command copy failed', { display_variant: variant })
     }
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
@@ -73,7 +73,12 @@ export function CopyCommand({ className, variant = 'box', size = 'md' }: CopyCom
     }, 1800)
   }, [variant])
 
-  const label = copied ? 'Command copied to clipboard' : `Copy ${NPX_COMMAND} to clipboard`
+  // aria-label wins over the children, so every state has to be said here.
+  const label = copied
+    ? 'Command copied to clipboard'
+    : failed
+      ? `Copy failed. The command is ${NPX_COMMAND}`
+      : `Copy ${NPX_COMMAND} to clipboard`
 
   if (variant === 'row') {
     return (
@@ -84,7 +89,7 @@ export function CopyCommand({ className, variant = 'box', size = 'md' }: CopyCom
         aria-live="polite"
         className={cn('slide-btn w-full font-mono text-[0.9375rem] sm:text-base', className)}
       >
-        <SlideFaces icon={copied ? <Check size={17} weight="bold" /> : <Copy size={17} />}>
+        <SlideFaces icon={copied ? <Check size={17} weight="bold" /> : failed ? <X size={17} weight="bold" /> : <Copy size={17} />}>
           {/* Opacity rather than a token colour, so the prompt reads the same on the
               resting face and on the inverted one that rises behind it. */}
           <span className="mr-3 opacity-45" aria-hidden>
@@ -98,9 +103,6 @@ export function CopyCommand({ className, variant = 'box', size = 'md' }: CopyCom
             {COMMAND_TAG}
           </span>
         </SlideFaces>
-        <span className="sr-only">
-          {copied ? 'Copied' : failed ? 'Copy failed, select the text instead' : ''}
-        </span>
       </button>
     )
   }
@@ -132,10 +134,7 @@ export function CopyCommand({ className, variant = 'box', size = 'md' }: CopyCom
         )}
         aria-hidden
       >
-        {copied ? <Check size={15} weight="bold" /> : <Copy size={15} />}
-      </span>
-      <span className="sr-only">
-        {copied ? 'Copied' : failed ? 'Copy failed, select the text instead' : ''}
+        {copied ? <Check size={15} weight="bold" /> : failed ? <X size={15} weight="bold" /> : <Copy size={15} />}
       </span>
     </button>
   )

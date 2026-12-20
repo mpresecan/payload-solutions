@@ -1,5 +1,6 @@
 ---
 title: Recipes
+seoTitle: 'Action Scheduler for Payload: recipes'
 description: Reminders from hooks, webhooks with backoff, nightly jobs in code, Transactional Emails, serverless runners, and testing.
 ---
 
@@ -125,3 +126,9 @@ expect(row.status).toBe('complete')
 ```
 
 `payload.scheduler.runQueue()` does the same and returns a summary (`ran`, `completed`, `failed`, `retried`, `durationMs`). The plugin's own integration suite (`dev/int.spec.ts`) is a good template: it covers retries, uniqueness under concurrency, exactly-once claims, recurring re-arming, and the size budget.
+
+## Next
+
+- [Action Scheduler in Payload Stack](/docs/payload-stack/scheduling): the SaaS boilerplate ships with this plugin already connected.
+- [All plugins](/docs/plugins): the others, with their release status.
+- [Tell us](https://payload.solutions/#contact) what is missing, or have us build it into your project.
