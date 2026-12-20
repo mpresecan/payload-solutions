@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Check, X } from '@phosphor-icons/react/dist/ssr'
 import { SOLUTIONS_URL, X_HANDLE, brands } from '@payload-solutions/brand'
 import { GridColumns } from '@payload-solutions/brand/grid-columns'
-import { ActionRow, Eyebrow, SectionHead } from '@payload-solutions/brand/lattice'
+import { ActionRow, Eyebrow, ProseLink, SectionHead } from '@payload-solutions/brand/lattice'
 import { MediaStack } from '@payload-solutions/brand/media-stack'
 import { screens } from '@payload-solutions/brand/screens'
 import { ThemeBand } from '@payload-solutions/brand/theme-band'
@@ -48,7 +48,17 @@ interface Point {
 const FIT: Point[] = [
   {
     title: 'The hard part is the wiring, and it is already done.',
-    body: 'Auth, tenancy, subscriptions and access control are each a solved library on their own. What nobody hands you is the seams: a session that knows the active organization, a subscription that gates a route, a collection scoped the same way in your app and in the admin. Those are connected on day one — and whether a subscription attaches to an organization or to a single user is a prompt at scaffold time, not a fork you are committed to.',
+    body: (
+      <>
+        Auth, tenancy, subscriptions and access control are each a solved library on their own.
+        What nobody hands you is the seams: a session that knows the{' '}
+        <ProseLink href={`${brand.docsUrl}/organizations`}>active organization</ProseLink>, a{' '}
+        <ProseLink href={`${brand.docsUrl}/billing`}>subscription</ProseLink> that gates a route, a
+        collection scoped the same way in your app and in the admin. Those are connected on day one
+        — and whether a subscription attaches to an organization or to a single user is a prompt at
+        scaffold time, not a fork you are committed to.
+      </>
+    ),
   },
   {
     title: 'You need a back office and would rather not build one.',
@@ -60,7 +70,16 @@ const FIT: Point[] = [
   },
   {
     title: 'You build with coding agents.',
-    body: 'An agent dropped into an unfamiliar boilerplate writes plausible code that skips the tenant scope, edits vendored components and stops before the tests. Payload Stack writes its rules down: AGENTS.md states what must not break, task skills walk Claude Code, Codex and Cursor through the common jobs, MCP servers let them see the running app and drive a browser, and pnpm verify tells them whether the change holds.',
+    body: (
+      <>
+        An agent dropped into an unfamiliar boilerplate writes plausible code that skips the tenant
+        scope, edits vendored components and stops before the tests. Payload Stack{' '}
+        <ProseLink href={`${brand.docsUrl}/agents`}>writes its rules down</ProseLink>: AGENTS.md
+        states what must not break, task skills walk Claude Code, Codex and Cursor through the
+        common jobs, MCP servers let them see the running app and drive a browser, and pnpm verify
+        tells them whether the change holds.
+      </>
+    ),
   },
   {
     title: 'You want to own the code.',
@@ -159,7 +178,7 @@ function Opener() {
         </p>
       </div>
 
-      {/* The prompts the stack does not answer for you: three of the seven, and the three
+      {/* The prompts the stack does not answer for you: three of the prompts, and the three
           this page turns on. */}
       <div className="min-w-0 lg:col-span-2">
         <CliTranscript variant="decisions" className="lg:p-7" />
@@ -273,6 +292,7 @@ function Decide() {
           <div className="border-t border-border">
             <CopyCommand variant="row" />
             <ActionRow href={brand.docsUrl}>Documentation</ActionRow>
+            <ActionRow href={`${SOLUTIONS_URL}/case-studies`}>See what was built on it</ActionRow>
             <ActionRow href={`${SOLUTIONS_URL}/#contact`}>Ask us a question</ActionRow>
           </div>
         </Reveal>

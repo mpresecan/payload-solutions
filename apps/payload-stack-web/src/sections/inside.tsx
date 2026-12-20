@@ -9,7 +9,8 @@ import {
   SlidersHorizontal,
   SquaresFour,
 } from '@phosphor-icons/react/dist/ssr'
-import { SectionHead } from '@payload-solutions/brand/lattice'
+import { brands } from '@payload-solutions/brand'
+import { ProseLink, SectionHead } from '@payload-solutions/brand/lattice'
 import { screens } from '@payload-solutions/brand/screens'
 import { ThemedImage } from '@payload-solutions/brand/themed-image'
 import { Reveal } from '@/components/reveal'
@@ -20,6 +21,8 @@ interface Cell {
   icon: ReactNode
   title: string
   body: string
+  /** The docs page that explains this part, under /docs/payload-stack. */
+  docs?: { path: string; label: string }
   /** Width in grid columns. Rows must add up to 4 so every cell edge lands on a hairline. */
   span: 1 | 2 | 4
   tint?: boolean
@@ -46,6 +49,7 @@ function Chips({ items }: { items: string[] }) {
 const CELLS: Cell[] = [
   {
     id: 'agents',
+    docs: { path: 'agents', label: 'Agentic development docs' },
     icon: <Robot size={24} />,
     title: 'Built for the agents that will build on it',
     body: 'Every project ships the context a coding agent needs to work the way the template expects: AGENTS.md with the rules that are easy to break, task skills for collections, dashboard pages, emails, scheduled actions and tests, MCP servers for the running app, a real browser and the shadcn registry, and one pnpm verify that tells the agent whether its change holds.',
@@ -86,6 +90,7 @@ const CELLS: Cell[] = [
   },
   {
     id: 'auth',
+    docs: { path: 'authentication', label: 'Authentication docs' },
     icon: <Fingerprint size={24} />,
     title: 'Authentication that covers the admin too',
     body: 'Better Auth handles sign-in for your app and for the Payload admin. One session, one users collection, no bridging code.',
@@ -115,6 +120,7 @@ const CELLS: Cell[] = [
   },
   {
     id: 'orgs',
+    docs: { path: 'organizations', label: 'Organizations docs' },
     icon: <Buildings size={24} />,
     title: 'Organizations',
     body: 'Users create organizations, invite members and switch between them. Every collection is scoped to the active organization, in the app and in the admin.',
@@ -123,6 +129,7 @@ const CELLS: Cell[] = [
   },
   {
     id: 'billing',
+    docs: { path: 'billing', label: 'Billing docs' },
     icon: <CreditCard size={24} />,
     title: 'Subscriptions',
     body: 'Plans live in config, billed per user or per organization. Seats, trials, the Stripe customer portal and webhooks are already handled.',
@@ -154,11 +161,12 @@ const CELLS: Cell[] = [
     body: 'Users, organizations, subscriptions, content and support tools live in the Payload admin, with roles and versions. You never build an internal admin.',
     span: 2,
     extra: (
-      <Chips items={['Super-admin', 'Tenant switcher', 'Versions', 'Audit log', 'Media library']} />
+      <Chips items={['Super-admin', 'Tenant switcher', 'Versions', 'Media library']} />
     ),
   },
   {
     id: 'dashboard',
+    docs: { path: 'dashboard', label: 'Dashboard docs' },
     icon: <SquaresFour size={24} />,
     title: 'Dashboard and account',
     body: 'A shadcn sidebar layout, account and security settings, sessions, API keys, and onboarding: create an organization, invite people, pick a plan.',
@@ -175,6 +183,7 @@ const CELLS: Cell[] = [
   },
   {
     id: 'emails',
+    docs: { path: 'emails', label: 'Emails docs' },
     icon: <EnvelopeSimple size={24} />,
     title: 'Transactional emails your team can edit',
     body: 'Every email is declared in code with typed variables and a sender. Subject, preheader and body are then edited in the Payload admin, with a live preview and a test send. Branding stays in one React Email template, so editors change the words and never the markup.',
@@ -202,6 +211,7 @@ const CELLS: Cell[] = [
   },
   {
     id: 'config',
+    docs: { path: 'configuration', label: 'Configuration docs' },
     icon: <SlidersHorizontal size={24} />,
     title: 'Config, legal, SEO',
     body: 'One typed config for name, plans, auth methods and feature flags. Legal pages as a collection, metadata, sitemap and robots included.',
@@ -258,6 +268,11 @@ export function Inside() {
                   {cell.body}
                 </p>
                 {cell.extra}
+                {cell.docs ? (
+                  <p className="mt-6 text-sm">
+                    <ProseLink href={`${brands.stack.docsUrl}/${cell.docs.path}`}>{cell.docs.label}</ProseLink>
+                  </p>
+                ) : null}
                 {cell.media && cell.span === 1 ? cell.media : null}
               </div>
               {cell.media && cell.span >= 2 ? (

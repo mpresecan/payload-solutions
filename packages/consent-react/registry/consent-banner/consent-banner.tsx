@@ -6,7 +6,7 @@ import { Cookie } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { ConsentPreferencesDialog } from './consent-preferences-dialog.js'
+import { ConsentPreferencesDialog } from './consent-preferences-dialog'
 
 /** Where the card sits. `bottom` is a centred card, not a full-width bar. */
 const POSITION: Record<string, string> = {

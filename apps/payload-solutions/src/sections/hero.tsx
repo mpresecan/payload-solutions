@@ -15,7 +15,9 @@ import { SplitLoad } from '@payload-solutions/brand/split-load'
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden" aria-labelledby="hero-heading">
-      <div className="container-content relative flex flex-col justify-center py-14 sm:py-16 lg:min-h-[calc(100dvh-var(--header-height))] lg:max-h-[54rem] lg:py-24">
+      {/* The height follows the screen up to 64rem. Uncapped, a crawler that renders the page in a
+          very tall window gets a hero as tall as the window and everything below it out of view. */}
+      <div className="container-content relative flex flex-col justify-center py-14 sm:py-16 lg:min-h-[min(calc(100dvh-var(--header-height)),64rem)] lg:py-24">
         {/*
           The payloadcms.com convention: from lg everything you read or press lives in the first
           of the four lattice columns, and the visual takes the other three. The headline steps

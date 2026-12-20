@@ -104,7 +104,7 @@ export function Plugins({ plugins }: { plugins: Plugin[] }) {
                   </h3>
                   {pkg ? (
                     <code className="mt-2 block break-words font-mono text-xs text-fg-subtle">
-                      {pkg.scope ? <span className="opacity-60">{pkg.scope}</span> : null}
+                      {pkg.scope}
                       {pkg.name}
                     </code>
                   ) : null}

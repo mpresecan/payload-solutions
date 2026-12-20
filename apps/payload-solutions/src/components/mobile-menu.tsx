@@ -145,6 +145,8 @@ export function MobileMenu({ items, cta, github, x }: MobileMenuProps) {
                 <li key={item.href} className="mobile-menu__item" style={{ '--i': i } as CSSProperties}>
                   <Link
                     href={item.href}
+                    // The account area is its own root layout, always a full page load.
+                    prefetch={item.href.startsWith('/dashboard') ? false : undefined}
                     onClick={() => close()}
                     aria-current={current ? 'page' : undefined}
                     className="mobile-menu__link"

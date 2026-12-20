@@ -45,6 +45,7 @@
   },
   "scripts": {
     "build": "tsup",
+    "build:registry": "pnpm dlx shadcn@latest build registry/registry.json --output ../../apps/payload-solutions/public/r",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

@@ -2,10 +2,11 @@
 
 import { CheckCircle } from '@phosphor-icons/react'
 import { Email } from '@payload-solutions/brand/email'
-import posthog from 'posthog-js'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/site-button'
+import { capture } from '@/lib/analytics'
+import { useKeepInput } from '@/lib/use-keep-input'
 import { PRO_STAGES, PRO_VERTICALS } from '@/lib/pro'
 import { joinProWaitlist, type WaitlistState } from './actions'
 
@@ -17,8 +18,8 @@ import { joinProWaitlist, type WaitlistState } from './actions'
 export function WaitlistForm({ id = 'waitlist', source = 'pro' }: { id?: string; source?: string }) {
   const submit = async (previous: WaitlistState, formData: FormData) => {
     const next = await joinProWaitlist(previous, formData)
-    if (next.ok && process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
-      posthog.capture('pro_waitlist_joined', {
+    if (next.ok) {
+      capture('pro_waitlist_joined', {
         source,
         verticals: formData.getAll('verticals').map(String),
         stage: formData.get('stage') || undefined,
@@ -29,6 +30,7 @@ export function WaitlistForm({ id = 'waitlist', source = 'pro' }: { id?: string;
   }
   const [state, action, pending] = useActionState<WaitlistState, FormData>(submit, { ok: false })
   const f = (name: string) => `${id}-${name}`
+  const form = useKeepInput(action, state)
 
   if (state.ok) {
     return (
@@ -39,18 +41,18 @@ export function WaitlistForm({ id = 'waitlist', source = 'pro' }: { id?: string;
         </h3>
         <p className="mt-2 max-w-[42ch] text-pretty text-fg-muted">
           {state.returning
-            ? 'We saved your new vote. You will hear from us when the first vertical is ready.'
-            : 'Check your inbox for a confirmation. You will hear from us when the first vertical is ready, before anyone else.'}
+            ? 'We saved your new vote. You will hear from us when the next vertical is ready.'
+            : 'Check your inbox for a confirmation. You will hear from us when the next vertical is ready, before anyone else.'}
         </p>
       </div>
     )
   }
 
   return (
-    <form action={action} className="grid gap-6 border border-border bg-surface p-6 sm:p-8" noValidate>
+    <form {...form} action={action} className="grid gap-6 border border-border bg-surface p-6 sm:p-8" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Email" id={f('email')} error={state.field === 'email' ? state.error : undefined}>
-          <input id={f('email')} name="email" type="email" required autoComplete="email" className="field" />
+          <input id={f('email')} name="email" type="email" required autoComplete="email" className="field" {...(state.field === 'email' ? { 'aria-invalid': true, 'aria-describedby': f('email-error') } : {})} />
         </Field>
         <Field label="Name" id={f('name')} optional>
           <input id={f('name')} name="name" autoComplete="given-name" className="field" />
@@ -59,7 +61,7 @@ export function WaitlistForm({ id = 'waitlist', source = 'pro' }: { id?: string;
 
       <fieldset className="grid gap-3">
         <legend className="text-sm font-medium">
-          Which vertical should we build first?
+          Which vertical should we build next?
           <span className="ml-2 font-normal text-fg-subtle">pick any</span>
         </legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -137,9 +139,9 @@ export function WaitlistForm({ id = 'waitlist', source = 'pro' }: { id?: string;
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <p className="text-xs text-fg-subtle">No spam. One email when Pro opens.</p>
+        <p className="text-xs text-fg-subtle">No spam. We write when a new vertical is ready.</p>
         <Button type="submit" disabled={pending} size="lg">
-          {pending ? 'Joining' : 'Join the waitlist'}
+          {pending ? 'Saving' : 'Keep me posted'}
         </Button>
       </div>
     </form>
@@ -163,11 +165,12 @@ function Field({
     <div className="grid content-start gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {optional ? ' ' : null}
         {optional ? <span className="ml-2 font-normal text-fg-subtle">optional</span> : null}
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p id={`${id}-error`} role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : null}

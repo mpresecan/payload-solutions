@@ -1117,7 +1117,9 @@ html[data-menu-open] .site-header {
 */
 @keyframes reveal-rise {
   from {
-    opacity: 0;
+    /* Not 0: Chrome leaves fully transparent text out of Largest Contentful Paint until the
+       animation ends, which dated the hero copy more than a second late. Invisible either way. */
+    opacity: 0.01;
     transform: translateY(var(--reveal-distance, 1.5rem));
   }
 }
@@ -1191,5 +1193,20 @@ html[data-menu-open] .site-header {
 @media (prefers-reduced-motion: reduce) {
   .split-words--load .split-words__word {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Without JavaScript nothing scrolls into view: <Reveal> and <SplitWords> would keep their
+   content at its hidden start for good. The server sends that start as an inline style, hence
+   the !important.
+*/
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .split-words__word {
+    transform: none !important;
   }
 }

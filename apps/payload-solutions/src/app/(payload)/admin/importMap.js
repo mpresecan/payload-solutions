@@ -48,7 +48,7 @@ import { TemplatePreview as TemplatePreview_96609fa39cb8cb80eaa8d18c9b03c1a0 } f
 import { LogoutButton as LogoutButton_5a568d0e24198ca3140489e0d330f424 } from 'payload-auth/better-auth/plugin/client'
 import { RSCRedirect as RSCRedirect_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { ConsentOverview as ConsentOverview_94718bae892c60c269d066b396649302 } from '@payload-solutions/plugin-consent/rsc'
-import { PostHogIdentify as PostHogIdentify_b3d5796957ca908135ea615805128d7d } from '@/components/reveal'
+import { PostHogIdentify as PostHogIdentify_e82d87d2d5a1f296f5c4e813779f4845 } from '@/components/posthog-identify'
 import { AdminLogin as AdminLogin_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { AdminSignup as AdminSignup_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
 import { ForgotPassword as ForgotPassword_5afe2312a68aef77a0242fe42f239ed0 } from 'payload-auth/better-auth/plugin/rsc'
@@ -107,7 +107,7 @@ export const importMap = {
   "payload-auth/better-auth/plugin/client#LogoutButton": LogoutButton_5a568d0e24198ca3140489e0d330f424,
   "payload-auth/better-auth/plugin/rsc#RSCRedirect": RSCRedirect_5afe2312a68aef77a0242fe42f239ed0,
   "@payload-solutions/plugin-consent/rsc#ConsentOverview": ConsentOverview_94718bae892c60c269d066b396649302,
-  "@/components/reveal#PostHogIdentify": PostHogIdentify_b3d5796957ca908135ea615805128d7d,
+  "@/components/posthog-identify#PostHogIdentify": PostHogIdentify_e82d87d2d5a1f296f5c4e813779f4845,
   "payload-auth/better-auth/plugin/rsc#AdminLogin": AdminLogin_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#AdminSignup": AdminSignup_5afe2312a68aef77a0242fe42f239ed0,
   "payload-auth/better-auth/plugin/rsc#ForgotPassword": ForgotPassword_5afe2312a68aef77a0242fe42f239ed0,

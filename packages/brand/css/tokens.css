@@ -61,7 +61,7 @@
   /* text */
   --fg: #0a0a0a;
   --fg-muted: rgba(10, 10, 10, 0.62);
-  --fg-subtle: rgba(10, 10, 10, 0.42);
+  --fg-subtle: rgba(10, 10, 10, 0.56); /* 4.5:1 on --bg and --surface, the WCAG AA floor for small text */
   --fg-inverted: var(--base-0);
 
   /* lines: one hairline weight, one emphasis weight */
@@ -205,7 +205,7 @@
 
     --fg: #ffffff;
     --fg-muted: rgba(255, 255, 255, 0.62);
-    --fg-subtle: rgba(255, 255, 255, 0.4);
+    --fg-subtle: rgba(255, 255, 255, 0.47); /* 4.5:1 on --bg, the WCAG AA floor for small text */
     --fg-inverted: var(--base-1000);
 
     --border: rgba(255, 255, 255, 0.125);
@@ -248,7 +248,7 @@
 
   --fg: #ffffff;
   --fg-muted: rgba(255, 255, 255, 0.62);
-  --fg-subtle: rgba(255, 255, 255, 0.4);
+  --fg-subtle: rgba(255, 255, 255, 0.47); /* 4.5:1 on --bg, the WCAG AA floor for small text */
   --fg-inverted: var(--base-1000);
 
   --border: rgba(255, 255, 255, 0.125);

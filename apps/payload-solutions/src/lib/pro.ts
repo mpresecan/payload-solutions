@@ -1,4 +1,10 @@
 /**
+ * The product's id in structured data: described on /pro, referred to from its docs. Written out
+ * because the Payload config reads this file too, and should not pull in the brand package.
+ */
+export const PRO_SOFTWARE_ID = 'https://payload.solutions/pro#software'
+
+/**
  * Payload Stack Pro: the verticals it will scaffold. One list, read by the waitlist collection,
  * the signup action and the /pro page, so adding a vertical is a one-line change (plus the
  * migration that adds its value to the enum).

@@ -2,10 +2,11 @@
 
 import { CheckCircle } from '@phosphor-icons/react'
 import { Email } from '@payload-solutions/brand/email'
-import posthog from 'posthog-js'
 import { useActionState } from 'react'
 
 import { Button } from '@/components/site-button'
+import { capture } from '@/lib/analytics'
+import { useKeepInput } from '@/lib/use-keep-input'
 import { submitContact, type ContactState } from './actions'
 
 const TOPICS = [
@@ -20,19 +21,16 @@ export function ContactForm({ source = 'home' }: { source?: string } = {}) {
     const nextState = await submitContact(previousState, formData)
     const topic = formData.get('topic')
 
-    if (
-      nextState.ok &&
-      typeof topic === 'string' &&
-      TOPICS.some(({ value }) => value === topic) &&
-      process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN &&
-      process.env.NEXT_PUBLIC_POSTHOG_HOST
-    ) {
-      posthog.capture('contact_form_submitted', { topic, source })
+    if (nextState.ok && typeof topic === 'string' && TOPICS.some(({ value }) => value === topic)) {
+      capture('contact_form_submitted', { topic, source })
     }
 
     return nextState
   }
   const [state, action, pending] = useActionState<ContactState, FormData>(submit, { ok: false })
+  const form = useKeepInput(action, state)
+  const invalid = (field: string) =>
+    state.field === field ? { 'aria-invalid': true, 'aria-describedby': `${field}-error` } : {}
 
   if (state.ok) {
     return (
@@ -45,13 +43,13 @@ export function ContactForm({ source = 'home' }: { source?: string } = {}) {
   }
 
   return (
-    <form action={action} className="grid gap-5 border border-border bg-surface p-6 sm:p-8" noValidate>
+    <form {...form} action={action} className="grid gap-5 border border-border bg-surface p-6 sm:p-8" noValidate>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Name" id="name" error={state.field === 'name' ? state.error : undefined}>
-          <input id="name" name="name" required minLength={2} autoComplete="name" className="field" />
+          <input id="name" name="name" required minLength={2} autoComplete="name" className="field" {...invalid('name')} />
         </Field>
         <Field label="Email" id="email" error={state.field === 'email' ? state.error : undefined}>
-          <input id="email" name="email" type="email" required autoComplete="email" className="field" />
+          <input id="email" name="email" type="email" required autoComplete="email" className="field" {...invalid('email')} />
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -69,7 +67,7 @@ export function ContactForm({ source = 'home' }: { source?: string } = {}) {
         </Field>
       </div>
       <Field label="What are you building?" id="message" error={state.field === 'message' ? state.error : undefined}>
-        <textarea id="message" name="message" required minLength={20} rows={5} className="field" placeholder="The product, where it stands today, and what you need from us." />
+        <textarea id="message" name="message" required minLength={20} rows={5} className="field" placeholder="The product, where it stands today, and what you need from us." {...invalid('message')} />
       </Field>
       <Field label="Budget" id="budget" optional hint="A range is enough. It helps us propose the right scope.">
         <input id="budget" name="budget" className="field" placeholder="e.g. 15k to 30k EUR" />
@@ -138,12 +136,14 @@ function Field({
     <div className="grid gap-2">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
+        {/* The space is for screen readers: without it the name reads "Companyoptional". */}
+        {optional ? ' ' : null}
         {optional ? <span className="ml-2 font-normal text-fg-subtle">optional</span> : null}
       </label>
       {children}
       {hint && !error ? <p className="text-xs text-fg-subtle">{hint}</p> : null}
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p id={`${id}-error`} role="alert" className="text-xs text-danger">
           {error}
         </p>
       ) : null}

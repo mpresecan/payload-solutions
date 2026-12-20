@@ -1,6 +1,7 @@
 ---
 title: Configuration
-description: Everything product-specific lives in src/stack.config.ts.
+seoTitle: 'Configure Payload Stack: stack.config.ts'
+description: 'Reference for src/stack.config.ts in Payload Stack: sign-in methods, organizations, billing plans, error monitoring and legal details, checked with zod.'
 ---
 
 `src/stack.config.ts` is the only file you must edit to make Payload Stack yours. The object you pass to `defineStack` is typed (`StackInput` in `src/lib/stack.ts`), so your editor suggests every key and value and `pnpm typecheck` fails on a typo or an unknown key. The same zod schema validates the file again at import time; a wrong value fails the build with the path of the offending key.

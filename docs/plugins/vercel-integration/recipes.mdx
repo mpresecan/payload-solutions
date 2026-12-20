@@ -1,5 +1,6 @@
 ---
 title: Recipes
+seoTitle: 'Vercel Integration for Payload: recipes'
 description: A static marketing site next to Payload Stack, nightly rebuilds, notifying on failure, a preview target, skipping bulk imports, the mock server.
 ---
 
@@ -67,3 +68,9 @@ pnpm dev:mock-vercel   # :3399 — hooks, /v7/deployments, /v13/deployments/:id,
 ```
 
 Point the hook URLs and `VERCEL_API_BASE` at it (see `dev/.env.example`). Builds go QUEUED → BUILDING → READY on timers; a hook id containing `fail` fails the build; `curl -X POST :3399/__mock/external` simulates a git push.
+
+## Next
+
+- [All plugins](/docs/plugins): the others, with their release status.
+- [Payload Stack](/docs/payload-stack): the open-source SaaS boilerplate on Payload CMS.
+- [Tell us](https://payload.solutions/#contact) what is missing, or have us build it into your project.

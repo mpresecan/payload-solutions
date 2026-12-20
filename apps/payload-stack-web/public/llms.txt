@@ -2,7 +2,7 @@
 
 > The agentic SaaS boilerplate for Payload CMS: Better Auth, organizations, Stripe subscriptions, a shadcn/ui dashboard and the Payload admin, wired into one Next.js app and configured from one file (src/stack.config.ts). Scaffold with `npx create-payload-stack@latest`. Open source, MIT licensed.
 
-Every generated project ships AGENTS.md, task skills and MCP servers for Claude Code, Codex and Cursor, plus `pnpm verify` to check a change. Payload Stack is a payload.solutions project, independent of and not endorsed by Payload CMS. The documentation lives on payload.solutions.
+Every generated project ships AGENTS.md, task skills and MCP servers for Claude Code, Codex and Cursor, plus `pnpm verify` to check a change. Payload Stack is a payload.solutions project, independent of and not endorsed by Payload CMS. The documentation lives on payload.solutions; add `.md` to any documentation URL for Markdown.
 
 ## Docs
 
@@ -28,5 +28,6 @@ Every generated project ships AGENTS.md, task skills and MCP servers for Claude 
 ## Optional
 
 - [When to choose Payload Stack](https://payloadstack.com/when-to-choose): When it fits, and when another starter fits better.
+- [Payload Stack Pro](https://payload.solutions/docs/payload-stack-pro.md): Finished products that install into a Payload Stack project as source code. Free licence during the alpha and beta.
 - [Source code](https://github.com/mpresecan/payload-solutions/tree/main/templates/payload-stack): The template in the public monorepo.
 - [All payload.solutions docs](https://payload.solutions/llms.txt): Index covering Payload Clock and the plugins as well.

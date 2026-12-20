@@ -1,3 +1,6 @@
+/** Set by src/proxy.ts on account-area requests: the path and query the visitor asked for. */
+export const PATHNAME_HEADER = 'x-pathname'
+
 /**
  * Every route the app links to, in one place. Change a URL here and the sidebar, redirects,
  * emails and Better Auth UI base paths follow.

@@ -61,6 +61,8 @@ export function Reveal({
   const from = VARIANTS[variant]
   return (
     <Tag
+      /* Lets css/tailwind.css undo the hidden start where scripts never run. */
+      data-reveal=""
       className={className}
       initial={reduce ? false : { opacity: 0, y: from.y }}
       whileInView={{ opacity: 1, y: 0 }}

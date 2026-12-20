@@ -1,6 +1,7 @@
 ---
 title: Getting started
-description: From an empty directory to a signed-in dashboard.
+seoTitle: Get started with Payload Stack
+description: Scaffold a Payload CMS SaaS with npx create-payload-stack, run it locally, create the admin account and sign up as your first user.
 ---
 
 <Clip id="first-run" caption="npx create-payload-stack@latest to a running admin. Install and first compile are sped up and badged." />
@@ -17,7 +18,7 @@ description: From an empty directory to a signed-in dashboard.
 npx create-payload-stack@latest
 ```
 
-The CLI asks seven questions:
+The CLI asks about these, in order, and skips a question when an earlier answer makes it irrelevant:
 
 1. **Project name**, also the directory it creates.
 2. **Database**: PostgreSQL, MongoDB, SQLite or Vercel Postgres. The matching Payload adapter is written into `payload.config.ts` and `package.json`.
@@ -26,6 +27,11 @@ The CLI asks seven questions:
 5. **Organizations**: whether users work in teams.
 6. **Billing**: Stripe subscriptions per organization, per user, or none for now.
 7. **Media storage**: skip for now (local disk), or Vercel Blob, AWS S3, Cloudflare R2, Azure Blob Storage, Google Cloud Storage or Uploadthing. The adapter is written into `payload.config.ts` and switches on when its environment variables are set.
+8. **Emails**: edit email copy in the admin with [Transactional Emails](/docs/plugins/payload-emails), or keep it in code.
+9. **Consent**: a cookie banner and audited legal pages with [Cookie Consent](/docs/plugins/payload-consent), or three plain legal documents.
+10. **Scheduled actions** with [Action Scheduler](/docs/plugins/payload-action-scheduler), and then what [runs the job queue](/docs/payload-stack/scheduling#runners).
+11. **Coding agents**: skills and MCP servers for Claude Code, Codex and Cursor.
+12. **Payload Stack Pro**: an optional [Pro vertical](/docs/payload-stack-pro) on top, or none.
 
 It then installs dependencies and initializes a git repository. Every answer can be passed as a flag; see the [CLI reference](/docs/payload-stack/cli).
 

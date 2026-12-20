@@ -120,7 +120,7 @@ async function sendEmails({
   const confirmation = [
     hello,
     '',
-    "You're on the Payload Stack Pro waitlist. We'll write when the first vertical is ready, and before anyone else hears about it.",
+    "You're on the Payload Stack Pro list. We'll write when the next vertical is ready, and before anyone else hears about it.",
     '',
     `You asked for: ${picked}. Your vote decides what we build first.`,
     '',
@@ -137,7 +137,7 @@ async function sendEmails({
     await payload.sendEmail({
       to: data.email,
       replyTo: process.env.CONTACT_NOTIFY_EMAIL || DEFAULT_NOTIFY_EMAIL,
-      subject: "You're on the Payload Stack Pro waitlist",
+      subject: "You're on the Payload Stack Pro list",
       text: confirmation,
       html: `<div style="font:15px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111;max-width:560px">${confirmation
         .split('\n\n')

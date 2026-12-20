@@ -26,7 +26,9 @@ const brand = brands.stack;
 export function Hero() {
 	return (
 		<section className="relative" aria-labelledby="hero-heading">
-			<div className="container-content col-grid relative min-h-[calc(100dvh-var(--header-height))] items-center gap-y-14 py-20 lg:py-24">
+			{/* The height follows the screen up to 64rem. Uncapped, a crawler that renders the page in a
+			    very tall window gets a hero as tall as the window and everything below it out of view. */}
+			<div className="container-content col-grid relative min-h-[min(calc(100dvh-var(--header-height)),64rem)] items-center gap-y-14 py-20 lg:py-24">
 				{/* The payloadcms.com convention, as on payload.solutions: from lg everything you read
             or press lives in the first of the four lattice columns, and the visual takes the
             other three. The headline steps down a size there so it sets inside one column, and
@@ -41,9 +43,10 @@ export function Hero() {
 						SaaS.
 					</SplitLoad>
 					<p className="lead mt-7 max-w-[30rem] lg:text-[1.0625rem] lg:leading-[1.5]">
-						An agent-ready SaaS boilerplate for Payload, with authentication,
-						organizations, billing, and an admin dashboard already wired in—so
-						your coding agents can start building your product from day one.
+						Payload Stack is an agentic SaaS boilerplate for Payload CMS, with
+						authentication, organizations, billing, and an admin dashboard
+						already wired in—so your coding agents can start building your
+						product from day one.
 					</p>
 
 					<LaunchFilm className="mt-8" />

@@ -20,6 +20,12 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()' },
         ],
       },
+      // Decorative textures that never change under the same name; without this every visit
+      // asked for them again.
+      {
+        source: '/:file(crt.gif|noise.png)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
     ]
   },
   async redirects() {
@@ -27,12 +33,12 @@ const nextConfig: NextConfig = {
       {
         source: '/docs',
         destination: 'https://payload.solutions/docs/payload-stack',
-        permanent: false,
+        permanent: true,
       },
       {
         source: '/docs/:path*',
         destination: 'https://payload.solutions/docs/payload-stack/:path*',
-        permanent: false,
+        permanent: true,
       },
       {
         source: '/github',

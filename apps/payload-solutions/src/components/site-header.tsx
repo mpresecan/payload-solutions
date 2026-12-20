@@ -50,8 +50,9 @@ export function SiteHeader() {
             <BrandIcon icon={siGithub} size={18} />
           </a>
           {/* /dashboard sends a signed-out visitor to sign-in and back, so one link serves both.
-              The account area is a separate root layout: this is a full page load by design. */}
-          <Link href="/dashboard" className="hidden px-2 text-sm text-fg-muted transition-colors hover:text-fg sm:inline-block">
+              The account area is a separate root layout: this is a full page load by design,
+              and prefetching it would only run the sign-in redirect for every visitor. */}
+          <Link href="/dashboard" prefetch={false} className="hidden px-2 text-sm text-fg-muted transition-colors hover:text-fg sm:inline-block">
             Account
           </Link>
           <div className="ml-1 hidden sm:block">

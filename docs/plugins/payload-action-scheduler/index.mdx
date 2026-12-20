@@ -1,13 +1,14 @@
 ---
 title: Action Scheduler for Payload
-description: Named, typed actions scheduled at runtime with arguments — once, as soon as possible, on an interval or on a cron — executed by Payload's job queue, recorded in a small ledger, and operated from a real admin view.
+seoTitle: Action Scheduler for Payload CMS
+description: Schedule typed one-off, recurring and cron actions in Payload, with retries, a stored history and an admin view to run, retry, reschedule or cancel them.
 ---
 
 ```bash
 npm install @payload-solutions/plugin-action-scheduler
 ```
 
-Every Payload project past a certain size grows the same drawer of deferred work: "send the reminder in three days", "retry that webhook", "rebuild the sitemap every hour", "charge the renewal on the 1st". Payload's job queue can execute all of it, but it does not remember what it ran, cannot schedule "every hour for *this* order" from application code, and has no admin view. WooCommerce solved this years ago with Action Scheduler. This plugin is that idea rebuilt on Payload primitives.
+Every [Payload CMS](https://payloadcms.com) project past a certain size grows the same drawer of deferred work: "send the reminder in three days", "retry that webhook", "rebuild the sitemap every hour", "charge the renewal on the 1st". Payload's job queue can execute all of it, but it does not remember what it ran, cannot schedule "every hour for *this* order" from application code, and has no admin view. WooCommerce solved this years ago with Action Scheduler. This plugin is that idea rebuilt on Payload primitives.
 
 A developer declares an action once:
 
@@ -57,7 +58,7 @@ Not a workflow engine: an action is one handler, one attempt at a time. Payload 
 
 ## Status
 
-0.3.0 — available. Package `@payload-solutions/plugin-action-scheduler`, MIT, built in the monorepo under `packages/plugin-action-scheduler`. Payload `^3.88`; the 3.x-only recovery code stands down on Payload 4.
+0.3.1 — available. Package `@payload-solutions/plugin-action-scheduler`, MIT, built in the monorepo under `packages/plugin-action-scheduler`. Payload `^3.88`; the 3.x-only recovery code stands down on Payload 4.
 
 ## Where to go next
 

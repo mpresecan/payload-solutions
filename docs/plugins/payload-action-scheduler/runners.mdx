@@ -1,6 +1,7 @@
 ---
 title: Runners
-description: What executes the actions, and what the maintenance tick does.
+seoTitle: Payload job queue runners for actions
+description: 'What runs scheduled actions in Payload: autoRun on a server, Vercel cron, a separate worker or the admin button, plus the tick and exactly-once claims.'
 ---
 
 The plugin runs nothing by itself. Each due action is a Payload job (`scheduler-run`, input `{ actionId }`) on the action's queue, so whatever runs Payload jobs runs actions:

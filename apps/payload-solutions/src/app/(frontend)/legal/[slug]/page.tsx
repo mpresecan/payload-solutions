@@ -19,6 +19,15 @@ type Params = { params: Promise<{ slug: string }> }
  * line. They are generated from the trackers and processors in the admin, so the published page
  * cannot drift from what the site actually loads.
  */
+/** Search descriptions for the standard documents. A page added in the admin falls back to the site's own. */
+const DESCRIPTIONS: Record<string, string> = {
+  privacy: 'What personal data Payload Solutions (Fortbit d.o.o.) collects, why, who receives it, how long it is kept, and your rights under the GDPR.',
+  cookies: 'The cookies and scripts payload.solutions uses, what each one does, how long it lasts, and how to change or withdraw your consent.',
+  terms: 'The terms between Fortbit d.o.o. and customers who use Payload Solutions: key terms, fees, support, governing law and contact details.',
+  dpa: 'How Fortbit d.o.o. processes personal data for Payload Solutions customers: roles, sub-processors, transfers, security measures and deletion.',
+  subprocessors: 'The companies that process personal data for Payload Solutions customers, with each role, purpose, location and start date, and how to object.',
+}
+
 async function getPage(slug: string) {
   const payload = await getPayloadClient()
   const result = await payload.find({
@@ -35,6 +44,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const page = await getPage(slug)
   return {
     title: page?.title ?? 'Legal',
+    ...(page && DESCRIPTIONS[page.slug] && { description: DESCRIPTIONS[page.slug] }),
     robots: { index: Boolean(page) },
     ...(page && { alternates: { canonical: `/legal/${page.slug}` } }),
   }

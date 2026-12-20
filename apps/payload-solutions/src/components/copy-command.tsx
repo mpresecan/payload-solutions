@@ -1,9 +1,9 @@
 'use client'
 
-import { Check, Copy } from '@phosphor-icons/react'
-import posthog from 'posthog-js'
+import { Check, Copy, X } from '@phosphor-icons/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { capture } from '@/lib/analytics'
 import { cn } from '@/lib/cn'
 
 interface CopyCommandProps {
@@ -45,9 +45,7 @@ export function CopyCommand({ command, className, size = 'md' }: CopyCommandProp
       }
       setFailed(false)
       setCopied(true)
-      if (process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN && process.env.NEXT_PUBLIC_POSTHOG_HOST) {
-        posthog.capture('command_copied')
-      }
+      capture('command_copied', { command })
     } catch {
       setFailed(true)
       setCopied(false)
@@ -63,7 +61,10 @@ export function CopyCommand({ command, className, size = 'md' }: CopyCommandProp
     <button
       type="button"
       onClick={copy}
-      aria-label={copied ? 'Command copied to clipboard' : `Copy ${command} to clipboard`}
+      /* aria-label wins over the children, so the failed state has to be said here. */
+      aria-label={
+        copied ? 'Command copied to clipboard' : failed ? `Copy failed. The command is ${command}` : `Copy ${command} to clipboard`
+      }
       aria-live="polite"
       className={cn(
         'group inline-flex max-w-full items-center gap-3 border border-border-strong bg-surface font-mono text-fg transition-colors duration-150 ease-standard hover:border-fg active:translate-y-px',
@@ -82,9 +83,8 @@ export function CopyCommand({ command, className, size = 'md' }: CopyCommandProp
         )}
         aria-hidden
       >
-        {copied ? <Check size={15} weight="bold" /> : <Copy size={15} />}
+        {copied ? <Check size={15} weight="bold" /> : failed ? <X size={15} weight="bold" /> : <Copy size={15} />}
       </span>
-      <span className="sr-only">{copied ? 'Copied' : failed ? 'Copy failed, select the text instead' : ''}</span>
     </button>
   )
 }

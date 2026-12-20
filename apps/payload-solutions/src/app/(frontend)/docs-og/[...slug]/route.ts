@@ -1,7 +1,7 @@
-import type { Node } from 'fumadocs-core/page-tree'
 import { accentForSlug, brands } from '@payload-solutions/brand'
 
 import { clampOgText, renderOgCard } from '../../og-card'
+import { docsSection } from '@/lib/docs-section'
 import { source } from '@/lib/source'
 
 const brand = brands.solutions
@@ -16,29 +16,6 @@ const brand = brands.solutions
  * last segment modifying the path"). The trailing `image.png` is what keeps this route's own
  * catch-all last, and gives the URL a sane extension for the crawlers.
  */
-
-/**
- * The product or plugin a page belongs to, taken from the page tree rather than parsed out
- * of the slug: every product and plugin folder is a Fumadocs root folder, and its `name` is
- * the title from that folder's meta.json ("Payload Stack", "Cookie Consent for Payload"). A page that
- * sits outside any root folder — /docs itself, and each section's own index page — has no
- * section above it and falls back to the label below.
- *
- * `null` means "not in this branch"; `{ label: undefined }` means "found, no section". The
- * two have to stay distinct or the search returns the first branch it walks.
- */
-function findSection(nodes: Node[], url: string, current?: string): { label?: string } | null {
-  for (const node of nodes) {
-    if (node.type === 'page' && node.url === url) return { label: current }
-    if (node.type !== 'folder') continue
-    if (node.index?.url === url) return { label: current }
-
-    const name = typeof node.name === 'string' ? node.name : undefined
-    const found = findSection(node.children, url, node.root && name ? name : current)
-    if (found) return found
-  }
-  return null
-}
 
 export function generateStaticParams() {
   return source
@@ -57,7 +34,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   const accent = accentForSlug(page.url)
 
   return renderOgCard({
-    eyebrow: findSection(source.pageTree.children, page.url)?.label ?? 'Documentation',
+    eyebrow: docsSection(page.url).label ?? 'Documentation',
     title: page.data.title,
     description: clampOgText(page.data.description),
     footer: `${brand.domain}${page.url}`,

@@ -1,30 +1,43 @@
 'use client'
 
 import { useConsent } from '@payload-solutions/consent-react'
-import posthog from 'posthog-js'
 import { useEffect } from 'react'
 
+import { currentAnalytics, loadAnalytics } from '@/lib/analytics'
+
 /**
- * Starts and stops PostHog capture with the visitor's analytics choice.
+ * Loads PostHog when the visitor allows analytics, and stops it when they change their mind.
  *
- * instrumentation-client.ts initialises PostHog opted out and in memory only, so nothing is stored
- * or sent before a decision. PostHog remembers the opt-in itself, which is how the admin (outside
- * this provider) keeps capturing for someone who has already agreed.
+ * Before a decision the SDK is not even downloaded. PostHog remembers the opt-in itself, and
+ * instrumentation-client.ts starts it from that record on later visits, which is how the admin
+ * (outside this provider) keeps capturing for someone who has already agreed.
  */
 export function PostHogConsent() {
   const { ready, has } = useConsent()
   const allowed = ready && has('analytics')
 
   useEffect(() => {
-    if (!ready || !posthog.__loaded) return
-    if (allowed) {
-      posthog.set_config({ persistence: 'localStorage+cookie' })
-      posthog.opt_in_capturing()
-    } else if (posthog.has_opted_in_capturing()) {
-      // Revoked: stop capturing and drop the identifiers PostHog stored while it was allowed.
-      posthog.opt_out_capturing()
-      posthog.reset()
-      posthog.set_config({ persistence: 'memory' })
+    if (!ready) return
+    // The choice can change while the SDK is still downloading; only the latest one may act.
+    let stale = false
+    const posthog = allowed ? loadAnalytics() : currentAnalytics()
+    posthog
+      ?.then((ph) => {
+        if (stale) return
+        if (allowed) {
+          ph.set_config({ persistence: 'localStorage+cookie' })
+          ph.opt_in_capturing()
+        } else if (ph.has_opted_in_capturing()) {
+          // Revoked: stop capturing and drop the identifiers PostHog stored while it was allowed.
+          ph.opt_out_capturing()
+          ph.reset()
+          ph.set_config({ persistence: 'memory' })
+        }
+      })
+      // Could not load (blocked, offline): analytics simply stays off.
+      .catch(() => {})
+    return () => {
+      stale = true
     }
   }, [ready, allowed])
 
