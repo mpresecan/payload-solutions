@@ -13,7 +13,7 @@ Attached in `onInit`, before your own `onInit` runs, and typed through module au
 | `send(campaignId, { scheduledAt? })` | sends a draft or failed campaign to its list now, or at `scheduledAt` (a `Date` or ISO string, at least a minute ahead). Returns the updated campaign |
 | `cancel(campaignId)` | cancels a scheduled send, deletes the broadcast in Resend, returns the campaign as a draft |
 | `refreshStatus(campaignId)` | asks Resend where a scheduled or sending broadcast is, and records it |
-| `render({ campaign, mode?, subscriber? })` | renders a campaign (a document or an id). `mode: 'preview'` (default) fills every variable from `subscriber`; `mode: 'broadcast'` produces exactly what is sent to Resend |
+| `render({ campaign, mode?, subscriber?, locale? })` | renders a campaign (a document or an id). `mode: 'preview'` (default) fills every variable from `subscriber`; `mode: 'broadcast'` produces exactly what is sent to Resend. With localization, `locale` picks the language (default: the subscriber's, else the default locale) |
 | `resync({ lists?, force? })` | reconciles Resend with the sources; limits it to some lists, or updates every contact with `force` |
 | `syncDocument({ collection, doc })` | pushes one subscriber document now: contact plus segment membership |
 | `idle()` | resolves once every background sync this process started has finished — useful in tests and scripts |
@@ -60,8 +60,9 @@ All of them except the webhook need a logged-in user who passes the plugin's `ac
 
 | Method and path | Access | What it does |
 | --- | --- | --- |
-| `POST /api/newsletter-campaigns/:id/preview` | manage | body `{ subscriber?: { collection, id } }` → `html`, `text`, `subject`, `preheader`, the subscriber, the list, the campaign status, and every variable with this subscriber's value |
-| `POST /api/newsletter-campaigns/:id/test` | manage | body `{ to, subscriber? }` → sends a test through Resend's email API |
+| `POST /api/newsletter-campaigns/:id/preview` | manage | body `{ subscriber?: { collection, id }, locale?, draft?, htmlOnly? }` → `html`, `text`, `subject`, `preheader`, the subscriber, the list, the campaign status, and every variable with this subscriber's value. With localization also `locale` and `languages` (each with `readers` and `translated`). `draft` renders unsaved `subject`/`previewText`/`body`; `htmlOnly` returns only the email |
+| `POST /api/newsletter-campaigns/:id/test` | manage | body `{ to, subscriber?, locale? }` → sends a test through Resend's email API |
+| `GET /api/newsletter-campaigns/:id/live` | manage | the page Live Preview shows beside the editor |
 | `POST /api/newsletter-campaigns/:id/send` | send | body `{ scheduledAt? }` → sends or schedules the broadcast |
 | `POST /api/newsletter-campaigns/:id/cancel` | send | cancels a scheduled send |
 | `POST /api/newsletter-campaigns/:id/refresh` | manage | refreshes the status from Resend |

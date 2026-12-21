@@ -296,6 +296,37 @@
   font-size: 0.75rem;
 }
 
+.newsletter-preview__languages {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--base) * 0.4);
+}
+
+.newsletter-preview__languages .newsletter-preview__when {
+  flex-wrap: wrap;
+}
+
+.newsletter-preview__languages-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.newsletter-preview__broadcasts {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  gap: calc(var(--base) * 0.2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.newsletter-preview__broadcasts li {
+  display: grid;
+  gap: calc(var(--base) * 0.5);
+  grid-template-columns: 1fr auto auto;
+}
+
 .newsletter-preview__people {
   border: 1px solid var(--theme-elevation-100);
   border-radius: var(--style-radius-s, 3px);

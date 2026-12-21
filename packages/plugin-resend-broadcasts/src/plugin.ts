@@ -23,7 +23,7 @@ import { addSourceFields } from './sources/subscriber.js'
 export const resendBroadcastsPlugin =
   (pluginOptions: ResendBroadcastsPluginOptions) =>
   (incoming: Config): Config => {
-    const options = sanitizeOptions(pluginOptions)
+    const options = sanitizeOptions(pluginOptions, incoming)
     const runtime = createRuntime(options)
     const config: Config = { ...incoming }
 

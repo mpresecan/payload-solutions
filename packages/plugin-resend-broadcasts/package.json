@@ -1,6 +1,6 @@
 {
   "name": "@payload-solutions/plugin-resend-broadcasts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Newsletters for Payload CMS on Resend Broadcasts: any collection becomes a subscriber source, admin-defined lists sync to Resend segments, and campaigns are composed, previewed per subscriber, tested, scheduled and sent from the admin.",
   "license": "MIT",
   "type": "module",
@@ -42,7 +42,7 @@
     "lint:fix": "eslint ./src --fix",
     "test": "pnpm test:unit && pnpm test:int",
     "test:e2e": "playwright test",
-    "test:int": "cross-env NODE_ENV=test vitest run",
+    "test:int": "cross-env NODE_ENV=test vitest run && cross-env NODE_ENV=test NEWSLETTER_LOCALES=en,hr,de vitest run --config vitest.localized.config.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:unit": "vitest run --config vitest.unit.config.js"
   },

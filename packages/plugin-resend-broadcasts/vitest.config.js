@@ -18,7 +18,7 @@ export default defineConfig(() => {
     ],
     test: {
       include: ['dev/**/*.spec.ts'],
-      exclude: ['dev/e2e.spec.ts', '**/node_modules/**'],
+      exclude: ['dev/e2e.spec.ts', 'dev/localized.spec.ts', '**/node_modules/**'],
       environment: 'node',
       hookTimeout: 30_000,
       testTimeout: 30_000,

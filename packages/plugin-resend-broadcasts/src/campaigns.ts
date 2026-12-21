@@ -13,8 +13,14 @@ import type {
 } from './types.js'
 
 import { INTERNAL_WRITE, RESEND_UNSUBSCRIBE_PLACEHOLDER } from './constants.js'
-import { getSettings, renderCampaign, resolveGlobals, sampleSubscriber } from './render/render.js'
+import { keepingRequestLocale } from './localization/locales.js'
+import {
+  cancelLocalizedCampaign,
+  refreshLocalizedCampaign,
+  sendLocalizedCampaign,
+} from './localization/send.js'
 import { absoluteUrl, findPrivateImages, populateImageBlocks } from './render/images.js'
+import { getSettings, renderCampaign, resolveGlobals, sampleSubscriber } from './render/render.js'
 import { isNotFound } from './resend/client.js'
 
 export type CampaignContext = {
@@ -37,36 +43,68 @@ export function imagesReadersCannotLoad(
     return []
   }
   const urls = options.media.allowPrivateUrls ? [] : findPrivateImages(rendered.html)
-  return [...new Set([...urls, ...(rendered.loginRequiredImages ?? [])])]
+  return [...new Set([...(rendered.loginRequiredImages ?? []), ...urls])]
 }
 
 /** Statuses in which the copy is frozen: Resend already has (or had) the email. */
 export const LOCKED_STATUSES = new Set(['scheduled', 'sending', 'sent'])
 
+/**
+ * Load a campaign. With localized campaigns, `locale` picks the language of the copy (default: the
+ * default locale), and `fallback: false` leaves a language that was never written empty instead of
+ * showing the default language's copy.
+ */
 export async function loadCampaign(
   ctx: CampaignContext,
   id: number | string,
+  { fallback = true, locale }: { fallback?: boolean; locale?: string } = {},
 ): Promise<CampaignDoc> {
-  return (await ctx.payload.findByID({
-    id,
-    collection: ctx.options.slugs.campaigns as never,
-    depth: 1,
-    overrideAccess: !ctx.req?.user,
-    req: ctx.req,
-    user: ctx.req?.user,
-  })) as unknown as CampaignDoc
+  const { localization } = ctx.options
+  return (await keepingRequestLocale(ctx.req, () =>
+    ctx.payload.findByID({
+      id,
+      collection: ctx.options.slugs.campaigns as never,
+      depth: 1,
+      overrideAccess: !ctx.req?.user,
+      req: ctx.req,
+      user: ctx.req?.user,
+      ...(localization
+        ? {
+            locale: (locale ?? localization.defaultLocale) as never,
+            ...(fallback ? {} : { fallbackLocale: 'none' as never }),
+          }
+        : {}),
+    }),
+  )) as unknown as CampaignDoc
+}
+
+/** Whether a campaign loaded without fallback has its own copy in that language. */
+export function hasCopy(campaign: Pick<CampaignDoc, 'body' | 'subject'>): boolean {
+  const root = campaign.body?.root as { children?: Array<Record<string, unknown>> } | undefined
+  const hasBody = Boolean(
+    root?.children?.some(
+      (node) =>
+        node.type !== 'paragraph' ||
+        (Array.isArray(node.children) && node.children.length > 0),
+    ),
+  )
+  return Boolean(campaign.subject?.trim()) && hasBody
 }
 
 export function campaignList(campaign: CampaignDoc): ListDoc | null {
   return campaign.list && typeof campaign.list === 'object' ? campaign.list : null
 }
 
+/**
+ * Render a campaign already loaded in the language to render. `locale` is that language: it picks
+ * the Newsletter Settings footer in the same language and is handed to the template.
+ */
 export async function renderFor(
   ctx: CampaignContext,
   campaign: CampaignDoc,
-  { mode, subscriber }: { mode: RenderMode; subscriber?: Subscriber },
+  { locale, mode, subscriber }: { locale?: string; mode: RenderMode; subscriber?: Subscriber },
 ): Promise<RenderedCampaign> {
-  const settings = await getSettings(ctx.payload, ctx.options, ctx.req)
+  const settings = await getSettings(ctx.payload, ctx.options, ctx.req, locale)
   const globals = await resolveGlobals(ctx.payload, ctx.options, settings)
   const { media } = ctx.options
   const imageUrl = media
@@ -94,8 +132,9 @@ export async function renderFor(
   const [body, footer] = await Promise.all([populate(campaign.body), populate(settings.footer)])
   const rendered = await renderCampaign({
     campaign: { ...campaign, body },
-    imageUrl,
     globals,
+    imageUrl,
+    locale,
     mode,
     options: ctx.options,
     settings: { ...settings, footer },
@@ -104,7 +143,7 @@ export async function renderFor(
   return { ...rendered, loginRequiredImages: [...new Set(loginRequired)] }
 }
 
-async function senders(ctx: CampaignContext, campaign: CampaignDoc) {
+export async function senders(ctx: CampaignContext, campaign: CampaignDoc) {
   const settings = await getSettings(ctx.payload, ctx.options, ctx.req)
   const from = campaign.from || settings.from || ctx.options.from
   if (!from) {
@@ -123,12 +162,12 @@ async function senders(ctx: CampaignContext, campaign: CampaignDoc) {
 export async function sendTest(
   ctx: CampaignContext,
   campaign: CampaignDoc,
-  { subscriber, to }: { subscriber?: Subscriber; to: string },
+  { locale, subscriber, to }: { locale?: string; subscriber?: Subscriber; to: string },
 ): Promise<{ id: string }> {
   if (!to || !/^[^\s@]+@[^\s@]+$/.test(to)) {
     throw new APIError('Enter a valid recipient address for the test.', 400, undefined, true)
   }
-  const rendered = await renderFor(ctx, campaign, { mode: 'preview', subscriber })
+  const rendered = await renderFor(ctx, campaign, { locale, mode: 'preview', subscriber })
   const { from, replyTo } = await senders(ctx, campaign)
   const sent = await ctx.client.call('send test email', (r) =>
     r.emails.send({
@@ -143,6 +182,43 @@ export async function sendTest(
   return { id: sent.id }
 }
 
+/** Refuse a rendered broadcast no reader could unsubscribe from, or whose images inboxes cannot load. */
+export function assertSendable(ctx: CampaignContext, rendered: RenderedCampaign, language?: string) {
+  const where = language ? ` (${language})` : ''
+  if (!rendered.html.includes(RESEND_UNSUBSCRIBE_PLACEHOLDER)) {
+    throw new APIError(
+      `The rendered email${where} has no unsubscribe link. The template must render the \`footer\` prop (or link to \`unsubscribeUrl\`).`,
+      400,
+      undefined,
+      true,
+    )
+  }
+  const privateImages = imagesReadersCannotLoad(ctx.options, rendered)
+  if (privateImages.length) {
+    throw new APIError(
+      `Readers${where} could not load ${privateImages.length === 1 ? 'this image' : 'these images'}: ${privateImages.join(', ')}. Images must be on a public URL that needs no login — make the media collection readable by everyone, set \`media.baseUrl\` (or serverURL) to your public site, or serve uploads from public storage.`,
+      400,
+      undefined,
+      true,
+    )
+  }
+}
+
+/** A valid future time for a scheduled send, as ISO, or undefined to send now. */
+export function scheduleTime(scheduledAt?: Date | string): string | undefined {
+  if (!scheduledAt) {
+    return undefined
+  }
+  const date = new Date(scheduledAt)
+  if (Number.isNaN(date.getTime())) {
+    throw new APIError('The scheduled time is not a valid date.', 400, undefined, true)
+  }
+  if (date.getTime() < Date.now() + 60_000) {
+    throw new APIError('Schedule at least a minute ahead, or send now.', 400, undefined, true)
+  }
+  return date.toISOString()
+}
+
 /**
  * Hand the campaign to Resend as a broadcast to its list's segment — now, or at `scheduledAt`.
  * The copy is rendered once, with per-subscriber variables left as Resend placeholders.
@@ -152,6 +228,9 @@ export async function sendCampaign(
   id: number | string,
   { scheduledAt }: { scheduledAt?: Date | string } = {},
 ): Promise<CampaignDoc> {
+  if (ctx.options.localization) {
+    return sendLocalizedCampaign(ctx, id, { scheduledAt })
+  }
   const campaign = await loadCampaign(ctx, id)
   if (LOCKED_STATUSES.has(campaign.status ?? 'draft')) {
     throw new APIError(`This campaign is already ${campaign.status}.`, 409, undefined, true)
@@ -172,36 +251,10 @@ export async function sendCampaign(
     throw new APIError('The campaign has no subject.', 400, undefined, true)
   }
 
-  let when: string | undefined
-  if (scheduledAt) {
-    const date = new Date(scheduledAt)
-    if (Number.isNaN(date.getTime())) {
-      throw new APIError('The scheduled time is not a valid date.', 400, undefined, true)
-    }
-    if (date.getTime() < Date.now() + 60_000) {
-      throw new APIError('Schedule at least a minute ahead, or send now.', 400, undefined, true)
-    }
-    when = date.toISOString()
-  }
+  const when = scheduleTime(scheduledAt)
 
   const rendered = await renderFor(ctx, campaign, { mode: 'broadcast' })
-  if (!rendered.html.includes(RESEND_UNSUBSCRIBE_PLACEHOLDER)) {
-    throw new APIError(
-      'The rendered email has no unsubscribe link. The template must render the `footer` prop (or link to `unsubscribeUrl`).',
-      400,
-      undefined,
-      true,
-    )
-  }
-  const privateImages = imagesReadersCannotLoad(ctx.options, rendered)
-  if (privateImages.length) {
-    throw new APIError(
-      `Readers could not load ${privateImages.length === 1 ? 'this image' : 'these images'}: ${privateImages.join(', ')}. Images must be on a public URL that needs no login — make the media collection readable by everyone, set \`media.baseUrl\` (or serverURL) to your public site, or serve uploads from public storage.`,
-      400,
-      undefined,
-      true,
-    )
-  }
+  assertSendable(ctx, rendered)
   const { from, replyTo } = await senders(ctx, campaign)
 
   try {
@@ -240,6 +293,9 @@ export async function cancelCampaign(
   ctx: CampaignContext,
   id: number | string,
 ): Promise<CampaignDoc> {
+  if (ctx.options.localization) {
+    return cancelLocalizedCampaign(ctx, id)
+  }
   const campaign = await loadCampaign(ctx, id)
   if (campaign.status !== 'scheduled' || !campaign.broadcastId) {
     throw new APIError('Only a scheduled campaign can be cancelled.', 409, undefined, true)
@@ -268,6 +324,9 @@ export async function refreshCampaign(
   ctx: CampaignContext,
   id: number | string,
 ): Promise<CampaignDoc> {
+  if (ctx.options.localization) {
+    return refreshLocalizedCampaign(ctx, id)
+  }
   const campaign = await loadCampaign(ctx, id)
   if (!campaign.broadcastId || !['scheduled', 'sending'].includes(campaign.status ?? '')) {
     return campaign
@@ -306,7 +365,7 @@ export async function refreshCampaign(
   return status === campaign.status ? campaign : writeCampaign(ctx, campaign.id, { status })
 }
 
-async function writeCampaign(
+export async function writeCampaign(
   ctx: CampaignContext,
   id: number | string,
   data: Partial<CampaignDoc>,

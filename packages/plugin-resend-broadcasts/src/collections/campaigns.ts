@@ -1,5 +1,5 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { CollectionConfig, Field, FieldAccess } from 'payload'
+import type { CollectionConfig, Field, FieldAccess, PayloadRequest } from 'payload'
 
 import { APIError, ValidationError } from 'payload'
 
@@ -15,7 +15,33 @@ import { collectNodeStrings, collectTemplateStrings } from '../render/lexical.js
 import { allowedTokens, getSettings, resolveGlobals } from '../render/render.js'
 
 /** Fields only the plugin writes, as it moves a campaign through Resend. */
-const LIFECYCLE_FIELDS = ['status', 'broadcastId', 'scheduledAt', 'sentAt', 'lastError'] as const
+const LIFECYCLE_FIELDS = [
+  'status',
+  'broadcastId',
+  'broadcasts',
+  'scheduledAt',
+  'sentAt',
+  'lastError',
+] as const
+
+/**
+ * The origin the admin is served from. Live Preview only accepts messages from the page's own origin,
+ * so the URL must be absolute: the configured serverURL, else the address the request came to.
+ */
+function requestOrigin(req: PayloadRequest): string {
+  const configured = req.payload.config.serverURL
+  if (configured) {
+    return configured.replace(/\/$/, '')
+  }
+  const host = req.headers.get('x-forwarded-host') ?? req.headers.get('host')
+  if (!host) {
+    return ''
+  }
+  const proto =
+    req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ||
+    (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
+  return `${proto}://${host}`
+}
 
 /** Copy fields turn read-only in the admin once Resend has the campaign. */
 const unlessLocked: FieldAccess = ({ doc }) =>
@@ -28,6 +54,8 @@ export function createCampaignsCollection(
   const canManage: NonNullable<CollectionConfig['access']>['read'] = ({ req }) =>
     options.access.manage({ req })
   const templateNames = Object.keys(options.templates)
+  // With Payload localization, the copy is written once per language and each language is sent to its own readers.
+  const localized = Boolean(options.localization)
 
   return {
     slug: options.slugs.campaigns,
@@ -45,8 +73,23 @@ export function createCampaignsCollection(
         },
       },
       defaultColumns: ['name', 'subject', 'list', 'status', 'updatedAt'],
-      description:
-        'Newsletters sent through Resend Broadcasts. Write the copy here, then open Preview & send to see it as any subscriber, send a test, and send or schedule it.',
+      description: localized
+        ? 'Newsletters sent through Resend Broadcasts, each reader in their own language. Write the copy in every language (switch with the locale menu), watch it in Live Preview, then open Preview & send to see it as any subscriber, send a test, and send or schedule it.'
+        : 'Newsletters sent through Resend Broadcasts. Write the copy here, watch it in Live Preview, then open Preview & send to see it as any subscriber, send a test, and send or schedule it.',
+      // Live Preview: the email beside the editor, re-rendered as you type (src/endpoints/live-preview.ts).
+      ...(options.disabled
+        ? {}
+        : {
+            livePreview: {
+              url: ({ data, req }) => {
+                if (!data?.id) {
+                  return null
+                }
+                const api = req.payload.config.routes?.api ?? '/api'
+                return `${requestOrigin(req)}${api}/${options.slugs.campaigns}/${data.id}/live`
+              },
+            },
+          }),
       group: options.adminGroup,
       useAsTitle: 'name',
     },
@@ -62,7 +105,9 @@ export function createCampaignsCollection(
         name: 'list',
         type: 'relationship',
         admin: {
-          description: 'Who receives it: every subscribed contact in this list’s Resend segment.',
+          description: localized
+            ? 'Who receives it: every subscribed contact in this list, each in their own language.'
+            : 'Who receives it: every subscribed contact in this list’s Resend segment.',
         },
         relationTo: options.slugs.lists as never,
         required: true,
@@ -74,12 +119,14 @@ export function createCampaignsCollection(
           description:
             'Values the same for everyone, like {{site.name}}, can be used here. Per-subscriber ones cannot.',
         },
+        localized,
         required: true,
       },
       {
         name: 'previewText',
         type: 'text',
         admin: { description: 'The line inbox lists show after the subject.' },
+        localized,
       },
       {
         name: 'body',
@@ -89,6 +136,7 @@ export function createCampaignsCollection(
             'Use {{firstName}}, {{name|there}} and the other variables listed on Preview & send. A fallback after | is used when a subscriber has no value.',
         },
         editor: options.editor ?? createEmailEditor({ mediaCollection: options.media?.collection }),
+        localized,
         required: true,
       },
       ...(templateNames.length > 1
@@ -164,6 +212,29 @@ export function createCampaignsCollection(
         hooks: { beforeDuplicate: [() => null] },
         label: 'Resend broadcast',
       },
+      ...(localized
+        ? [
+            {
+              name: 'broadcasts',
+              type: 'array',
+              admin: {
+                condition: (data) => Boolean(data?.broadcasts?.length),
+                description: 'One Resend broadcast per language.',
+                initCollapsed: true,
+                position: 'sidebar',
+                readOnly: true,
+              },
+              fields: [
+                { name: 'locale', type: 'text', required: true },
+                { name: 'broadcastId', type: 'text', label: 'Resend broadcast', required: true },
+                { name: 'recipients', type: 'number' },
+                { name: 'status', type: 'text' },
+              ],
+              hooks: { beforeDuplicate: [() => []] },
+              label: 'Broadcasts',
+            } satisfies Field,
+          ]
+        : []),
       {
         name: 'lastError',
         type: 'textarea',
@@ -185,7 +256,7 @@ export function createCampaignsCollection(
             if (operation === 'update') {
               data[key] = originalDoc?.[key]
             } else {
-              data[key] = key === 'status' ? 'draft' : null
+              data[key] = key === 'status' ? 'draft' : key === 'broadcasts' ? [] : null
             }
           }
           if (operation === 'update' && LOCKED_STATUSES.has(originalDoc?.status)) {

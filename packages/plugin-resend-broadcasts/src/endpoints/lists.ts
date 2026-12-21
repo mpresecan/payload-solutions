@@ -68,7 +68,7 @@ export function createListEndpoints(options: SanitizedOptions, runtime: Runtime)
         })
         return Response.json({
           docs: result.docs.map((doc) =>
-            toSubscriber(source, doc as unknown as Record<string, unknown>),
+            toSubscriber(source, doc as unknown as Record<string, unknown>, options.localization),
           ),
           page: result.page,
           totalDocs: result.totalDocs,

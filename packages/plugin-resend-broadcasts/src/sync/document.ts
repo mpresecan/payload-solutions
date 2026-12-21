@@ -3,6 +3,7 @@ import type { Payload, PayloadRequest, Where } from 'payload'
 import type { ResendClient } from '../resend/client.js'
 import type { ListDoc, SanitizedOptions, SanitizedSource } from '../types.js'
 
+import { subscriberLocale } from '../localization/locales.js'
 import { getByPath, normalizeEmail, toSubscriber } from '../sources/subscriber.js'
 import {
   addToSegment,
@@ -29,6 +30,11 @@ export async function listsForSource(ctx: SyncContext, collection: string): Prom
     where: { source: { equals: collection } },
   })
   return docs as unknown as ListDoc[]
+}
+
+/** The Resend segment of one language of a list, when campaigns are localized and it exists yet. */
+export function localeSegmentId(list: Pick<ListDoc, 'localeSegments'>, locale?: string) {
+  return locale ? list.localeSegments?.find((s) => s.locale === locale)?.segmentId : undefined
 }
 
 /** A list's filter combined with an extra condition. An empty filter matches the whole collection. */
@@ -68,7 +74,7 @@ export async function syncDocument(
   doc: Record<string, unknown>,
   previousDoc?: null | Record<string, unknown>,
 ): Promise<void> {
-  const subscriber = toSubscriber(source, doc)
+  const subscriber = toSubscriber(source, doc, ctx.options.localization)
   const previousEmail = previousDoc
     ? normalizeEmail(getByPath(previousDoc, source.fields.email))
     : ''
@@ -97,14 +103,37 @@ export async function syncDocument(
     return
   }
 
+  // A reader who switched language leaves the old language's segments (an email change was handled above).
+  const { localization } = ctx.options
+  const previousLocale =
+    localization && previousDoc && previousEmail === subscriber.email
+      ? subscriberLocale(localization, source, previousDoc)
+      : undefined
+
   for (const list of await listsForSource(ctx, source.collection)) {
     if (!list.segmentId) {
       continue
     }
-    if (await matchesList(ctx, list, subscriber.id)) {
+    const inList = await matchesList(ctx, list, subscriber.id)
+    if (inList) {
       await addToSegment(ctx.client, subscriber.email, list.segmentId)
     } else {
       await removeFromSegment(ctx.client, subscriber.email, list.segmentId)
+    }
+    if (!localization) {
+      continue
+    }
+    const current = localeSegmentId(list, subscriber.locale)
+    const previous = localeSegmentId(list, previousLocale)
+    if (previous && previous !== current) {
+      await removeFromSegment(ctx.client, subscriber.email, previous)
+    }
+    if (current) {
+      if (inList) {
+        await addToSegment(ctx.client, subscriber.email, current)
+      } else {
+        await removeFromSegment(ctx.client, subscriber.email, current)
+      }
     }
   }
 }
@@ -123,9 +152,14 @@ export async function removeDocument(
   if (!email) {
     return
   }
+  const locale = ctx.options.localization
+    ? subscriberLocale(ctx.options.localization, source, doc)
+    : undefined
   for (const list of await listsForSource(ctx, source.collection)) {
-    if (list.segmentId) {
-      await removeFromSegment(ctx.client, email, list.segmentId)
+    for (const segmentId of [list.segmentId, localeSegmentId(list, locale)]) {
+      if (segmentId) {
+        await removeFromSegment(ctx.client, email, segmentId)
+      }
     }
   }
   if (!ctx.options.deleteContacts) {

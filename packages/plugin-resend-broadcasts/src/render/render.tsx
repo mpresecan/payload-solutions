@@ -17,6 +17,7 @@ import type {
 import type { TokenResolver } from './interpolate.js'
 
 import { FULL_NAME_PROPERTY, RESEND_UNSUBSCRIBE_PLACEHOLDER } from '../constants.js'
+import { keepingRequestLocale } from '../localization/locales.js'
 import { interpolate, toPlaceholderFallback } from './interpolate.js'
 import { lexicalToReact } from './lexical-react.js'
 import { defaultStyles, EMAIL_CLASS } from './template.js'
@@ -169,6 +170,8 @@ export type RenderCampaignArgs = {
   imageUrl?: (url: string) => string
   campaign: Pick<CampaignDoc, 'body' | 'previewText' | 'subject' | 'template'>
   globals: Record<string, number | string>
+  /** The language of the copy, handed to the template (`<html lang>`). */
+  locale?: string
   mode: RenderMode
   options: SanitizedOptions
   settings: NewsletterSettings
@@ -179,6 +182,7 @@ export async function renderCampaign({
   imageUrl,
   campaign,
   globals,
+  locale,
   mode,
   options,
   settings,
@@ -239,6 +243,7 @@ export async function renderCampaign({
   const element = template({
     children: body,
     footer,
+    locale,
     preheader,
     settings,
     subject,
@@ -255,18 +260,25 @@ export function previewUnsubscribeUrl(settings: NewsletterSettings): string {
   return base ? `${base}/#unsubscribe-preview` : '#unsubscribe-preview'
 }
 
+/** Newsletter Settings; with localized campaigns, the footer and unsubscribe label in `locale`. */
 export async function getSettings(
   payload: Payload,
   options: SanitizedOptions,
   req?: PayloadRequest,
+  locale?: string,
 ): Promise<NewsletterSettings> {
   try {
-    const doc = (await payload.findGlobal({
-      slug: options.slugs.settings as never,
-      depth: 0,
-      overrideAccess: true,
-      req,
-    })) as Record<string, any>
+    const doc = (await keepingRequestLocale(req, () =>
+      payload.findGlobal({
+        slug: options.slugs.settings as never,
+        depth: 0,
+        overrideAccess: true,
+        req,
+        ...(options.localization
+          ? { locale: (locale ?? options.localization.defaultLocale) as never }
+          : {}),
+      }),
+    )) as Record<string, any>
     return {
       footer: doc.footer ?? null,
       from: doc.from || undefined,
