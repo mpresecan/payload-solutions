@@ -35,6 +35,7 @@ resendBroadcastsPlugin({
 | `resend.requestsPerSecond` | `2` | throttle for every Resend call this process makes; `0` disables it |
 | `resend.baseUrl` | Resend's API | another API host — a mock in development and tests |
 | `resend.client` | — | bring your own `ResendClient` (from `createResendClient`) |
+| `localization` | on when the config has `localization` | `false` keeps one copy of each campaign for every reader; see [Languages](/docs/plugins/resend-broadcasts/languages) |
 | `disabled` | `false` | keep the collections and fields, so the schema is stable, but make no call to Resend: no sync hooks, no endpoints |
 
 ## Sources
@@ -50,6 +51,7 @@ resendBroadcastsPlugin({
 | `defaultSubscribed` | `false` | the added checkbox's default for new documents |
 | `properties` | — | `{ key: { type, value, fallback?, description? } }` pushed as Resend contact properties and usable as `{{key}}` |
 | `label` | the slug | how the source reads in a list's **Source** select |
+| `locale` | — | with Payload localization: the path of the field holding the language the subscriber reads, or `({ doc }) => code`. See [Languages](/docs/plugins/resend-broadcasts/languages) |
 
 ## Access
 

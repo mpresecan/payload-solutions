@@ -126,7 +126,7 @@ export async function resync(ctx: SyncContext, args: ResyncArgs = {}): Promise<R
     await args.onProgress?.(stats)
   }
 
-  // Step 3: segment membership.
+  // Step 3: segment membership — the list's segment, and with localized campaigns one per language.
   for (const list of lists) {
     const source = findSource(ctx.options, list.source)
     if (!source) {
@@ -135,39 +135,64 @@ export async function resync(ctx: SyncContext, args: ResyncArgs = {}): Promise<R
     }
     try {
       const segmentId = await ensureSegment(ctx, list)
+      const localeSegments = await ensureLocaleSegments(ctx, list)
       const desired = new Set<string>()
+      const desiredByLocale = new Map<string, Set<string>>(
+        localeSegments.map((s) => [s.locale, new Set<string>()]),
+      )
       await eachSubscriber(ctx, source, list, (subscriber) => {
         if (remote.has(subscriber.email)) {
           desired.add(subscriber.email)
+          if (subscriber.locale) {
+            desiredByLocale.get(subscriber.locale)?.add(subscriber.email)
+          }
         }
       })
-      const current = new Set((await listContacts(ctx.client, segmentId)).map((c) => c.email))
-      for (const email of desired) {
-        if (!current.has(email)) {
-          try {
-            await addToSegment(ctx.client, email, segmentId)
-            stats.segmentAdds++
-          } catch (error) {
-            note(error, `add ${email} to "${list.name}"`)
+      const reconcile = async (target: string, wanted: Set<string>, label: string) => {
+        const current = new Set((await listContacts(ctx.client, target)).map((c) => c.email))
+        for (const email of wanted) {
+          if (!current.has(email)) {
+            try {
+              await addToSegment(ctx.client, email, target)
+              stats.segmentAdds++
+            } catch (error) {
+              note(error, `add ${email} to "${label}"`)
+            }
+          }
+        }
+        for (const email of current) {
+          if (!wanted.has(email)) {
+            try {
+              await removeFromSegment(ctx.client, email, target)
+              stats.segmentRemovals++
+            } catch (error) {
+              note(error, `remove ${email} from "${label}"`)
+            }
           }
         }
       }
-      for (const email of current) {
-        if (!desired.has(email)) {
-          try {
-            await removeFromSegment(ctx.client, email, segmentId)
-            stats.segmentRemovals++
-          } catch (error) {
-            note(error, `remove ${email} from "${list.name}"`)
-          }
-        }
+      const subscribedCount = (emails: Set<string>) =>
+        [...emails].filter((email) => remote.get(email)?.unsubscribed === false).length
+
+      await reconcile(segmentId, desired, list.name)
+      for (const segment of localeSegments) {
+        await reconcile(
+          segment.segmentId,
+          desiredByLocale.get(segment.locale)!,
+          `${list.name} (${segment.locale})`,
+        )
       }
-      const subscribed = [...desired].filter(
-        (email) => remote.get(email)?.unsubscribed === false,
-      ).length
       await markList(ctx, list, {
         lastSyncedAt: new Date().toISOString(),
-        memberCount: subscribed,
+        memberCount: subscribedCount(desired),
+        ...(ctx.options.localization
+          ? {
+              localeSegments: localeSegments.map((segment) => ({
+                ...segment,
+                memberCount: subscribedCount(desiredByLocale.get(segment.locale)!),
+              })),
+            }
+          : {}),
         syncError: null,
       })
     } catch (error) {
@@ -203,7 +228,7 @@ async function loadLists(ctx: SyncContext, ids?: Array<number | string>): Promis
   return docs as unknown as ListDoc[]
 }
 
-async function eachSubscriber(
+export async function eachSubscriber(
   ctx: SyncContext,
   source: SanitizedSource,
   list: ListDoc | undefined,
@@ -221,7 +246,11 @@ async function eachSubscriber(
       where: list ? withListFilter(list) : {},
     })
     for (const doc of result.docs) {
-      const subscriber = toSubscriber(source, doc as unknown as Record<string, unknown>)
+      const subscriber = toSubscriber(
+        source,
+        doc as unknown as Record<string, unknown>,
+        ctx.options.localization,
+      )
       if (subscriber.email) {
         await fn(subscriber)
       }
@@ -250,6 +279,69 @@ export async function ensureSegment(ctx: SyncContext, list: ListDoc): Promise<st
   await markList(ctx, list, { segmentId: created.id })
   list.segmentId = created.id
   return created.id
+}
+
+/** The Resend name of a list's segment for one language. */
+export function localeSegmentName(list: Pick<ListDoc, 'name'>, locale: string): string {
+  return `${list.name} (${locale})`
+}
+
+/**
+ * With localized campaigns, one segment per language of the list: kept when it still exists in
+ * Resend, created when missing. Segments of languages no longer configured are deleted.
+ */
+export async function ensureLocaleSegments(
+  ctx: SyncContext,
+  list: ListDoc,
+): Promise<Array<{ locale: string; segmentId: string }>> {
+  const { localization } = ctx.options
+  const existing = list.localeSegments ?? []
+  if (!localization) {
+    return []
+  }
+  const out: Array<{ locale: string; segmentId: string }> = []
+  for (const { code } of localization.locales) {
+    const known = existing.find((s) => s.locale === code)?.segmentId
+    if (known) {
+      try {
+        await ctx.client.call('get segment', (r) => r.segments.get(known))
+        out.push({ locale: code, segmentId: known })
+        continue
+      } catch (error) {
+        if (!isNotFound(error)) {
+          throw error
+        }
+      }
+    }
+    const created = await ctx.client.call('create segment', (r) =>
+      r.segments.create({ name: localeSegmentName(list, code) }),
+    )
+    out.push({ locale: code, segmentId: created.id })
+  }
+  for (const stale of existing.filter((s) => !out.some((o) => o.locale === s.locale))) {
+    try {
+      await ctx.client.call('delete segment', (r) => r.segments.remove(stale.segmentId))
+    } catch (error) {
+      if (!isNotFound(error)) {
+        ctx.payload.logger.warn({
+          err: error,
+          msg: `[plugin-resend-broadcasts] Could not delete the segment of "${stale.locale}".`,
+        })
+      }
+    }
+  }
+  const changed =
+    out.length !== existing.length ||
+    out.some((o) => existing.find((e) => e.locale === o.locale)?.segmentId !== o.segmentId)
+  if (changed) {
+    const localeSegments = out.map((o) => ({
+      ...o,
+      memberCount: existing.find((e) => e.locale === o.locale)?.memberCount ?? null,
+    }))
+    await markList(ctx, list, { localeSegments })
+    list.localeSegments = localeSegments
+  }
+  return out
 }
 
 async function markList(ctx: SyncContext, list: ListDoc, data: Partial<ListDoc>): Promise<void> {

@@ -1,6 +1,13 @@
 import type { CollectionConfig, Field } from 'payload'
 
-import type { SanitizedOptions, SanitizedSource, Subscriber } from '../types.js'
+import type {
+  SanitizedLocalization,
+  SanitizedOptions,
+  SanitizedSource,
+  Subscriber,
+} from '../types.js'
+
+import { subscriberLocale } from '../localization/locales.js'
 
 /** Read a dotted path (`profile.email`) from a document. */
 export function getByPath(doc: null | Record<string, unknown> | undefined, path: string): unknown {
@@ -38,8 +45,15 @@ export function findSource(
   return options.sources.find((s) => s.collection === collection)
 }
 
-/** One subscriber document → the plugin's collection-independent view of it. */
-export function toSubscriber(source: SanitizedSource, doc: Record<string, unknown>): Subscriber {
+/**
+ * One subscriber document → the plugin's collection-independent view of it. Pass the localization
+ * when campaigns are localized, and the subscriber carries the language they read.
+ */
+export function toSubscriber(
+  source: SanitizedSource,
+  doc: Record<string, unknown>,
+  localization?: null | SanitizedLocalization,
+): Subscriber {
   const { fields } = source
   let firstName = fields.firstName ? text(getByPath(doc, fields.firstName)) : ''
   let lastName = fields.lastName ? text(getByPath(doc, fields.lastName)) : ''
@@ -78,6 +92,7 @@ export function toSubscriber(source: SanitizedSource, doc: Record<string, unknow
     email: normalizeEmail(getByPath(doc, fields.email)),
     firstName: stripMarkup(firstName),
     lastName: stripMarkup(lastName),
+    ...(localization ? { locale: subscriberLocale(localization, source, doc) } : {}),
     properties,
     subscribed: getByPath(doc, fields.subscribed) === true,
   }

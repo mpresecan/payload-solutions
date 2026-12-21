@@ -278,6 +278,13 @@ export function createResendMock(options = {}) {
       const broadcast = state.broadcasts.get(a)
       if (!broadcast) return error(404, 'not_found', 'Broadcast not found')
       if (method === 'GET' && !b) return ok({ ...broadcastStatus(broadcast), object: 'broadcast' })
+      if (method === 'POST' && b === 'send') {
+        if (broadcast.status !== 'draft')
+          return error(422, 'validation_error', 'Only drafts can be sent.')
+        broadcast.status = 'queued'
+        broadcast.scheduled_at = body?.scheduled_at ?? null
+        return ok({ id: broadcast.id, object: 'broadcast' })
+      }
       if (method === 'POST' && b === 'cancel') {
         broadcastStatus(broadcast)
         if (broadcast.status !== 'queued' || !broadcast.scheduled_at) {

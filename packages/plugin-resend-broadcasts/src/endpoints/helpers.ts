@@ -77,5 +77,9 @@ export async function loadSubscriber(
     req,
     user: req.user,
   })
-  return toSubscriber(source, doc as unknown as Record<string, unknown>)
+  return toSubscriber(
+    source,
+    doc as unknown as Record<string, unknown>,
+    runtime.options.localization,
+  )
 }

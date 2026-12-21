@@ -18,6 +18,10 @@ if (!process.env.ROOT_DIR) {
 }
 
 const isTest = process.env.NODE_ENV === 'test'
+// `NEWSLETTER_LOCALES=en,hr,de` runs the app with Payload localization: campaigns in every language,
+// each subscriber getting their own (`language` on subscribers). The localized tests use it.
+const locales = (process.env.NEWSLETTER_LOCALES ?? '').split(',').filter(Boolean)
+const localized = locales.length > 0
 const serverURL = process.env.SERVER_URL || 'http://localhost:3500'
 
 // Without a real key the dev app (and the tests) talk to an in-memory Resend instead.
@@ -54,6 +58,16 @@ export default buildConfig({
           ],
         },
         { name: 'company', type: 'text' },
+        ...(localized
+          ? [
+              {
+                name: 'language',
+                type: 'select' as const,
+                defaultValue: locales[0],
+                options: locales,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -69,11 +83,13 @@ export default buildConfig({
   db: sqliteAdapter({
     client: {
       url:
-        process.env.DATABASE_URL || `file:${path.resolve(dirname, isTest ? 'test.db' : 'dev.db')}`,
+        process.env.DATABASE_URL ||
+        `file:${path.resolve(dirname, `${isTest ? 'test' : 'dev'}${localized ? '-localized' : ''}.db`)}`,
     },
     push: true,
   }),
   editor: lexicalEditor(),
+  ...(localized ? { localization: { defaultLocale: locales[0], fallback: true, locales } } : {}),
   email: testEmailAdapter,
   onInit: async (payload) => {
     if (!isTest) {
@@ -93,6 +109,7 @@ export default buildConfig({
         {
           collection: 'subscribers',
           defaultSubscribed: true,
+          ...(localized ? { locale: 'language' } : {}),
           properties: {
             company: {
               type: 'string',

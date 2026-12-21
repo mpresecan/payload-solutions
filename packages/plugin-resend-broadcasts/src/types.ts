@@ -45,6 +45,12 @@ export type SourceConfig = {
   fields?: SourceFieldMap
   /** Label in the list editor's Source select. Defaults to the collection slug. */
   label?: string
+  /**
+   * The language a subscriber reads, when Payload localization is on: the path of a field holding a
+   * locale code (`locale`), or a function that returns one. A value that is not one of Payload's
+   * locales (or is empty) counts as the default locale; `hr-HR` matches `hr`.
+   */
+  locale?: ((args: { doc: Record<string, unknown> }) => unknown) | string
   /** Extra per-subscriber values, pushed as Resend contact properties. Keys: letters, digits, `_`. */
   properties?: Record<string, ContactPropertyDefinition>
 }
@@ -56,6 +62,7 @@ export type SanitizedSource = {
   fields: Pick<SourceFieldMap, 'firstName' | 'lastName' | 'name'> &
     Required<Pick<SourceFieldMap, 'email' | 'subscribed'>>
   label?: string
+  locale?: ((args: { doc: Record<string, unknown> }) => unknown) | string
   properties: Record<string, ContactPropertyDefinition>
 }
 
@@ -66,6 +73,8 @@ export type Subscriber = {
   firstName: string
   id: number | string
   lastName: string
+  /** The language this subscriber reads: one of Payload's locale codes. Only set when campaigns are localized. */
+  locale?: string
   name: string
   properties: Record<string, null | number | string>
   subscribed: boolean
@@ -143,13 +152,6 @@ export type ResendBroadcastsPluginOptions = {
   adminGroup?: string
   /** Resend API key. Default `process.env.RESEND_API_KEY`. */
   apiKey?: string
-  /**
-   * Images in campaigns. Name an upload collection and the body editor gets an Image block.
-   * Mail clients fetch images from the internet, so a relative upload URL is prefixed with
-   * `baseUrl` (default: the server URL), and a broadcast whose images are not public — a relative
-   * URL, `localhost`, a private address — is refused unless `allowPrivateUrls` is set.
-   */
-  media?: { allowPrivateUrls?: boolean; baseUrl?: string; collection: string }
   /** Deletes the Resend contact when its last subscriber document is deleted. Default true. */
   deleteContacts?: boolean
   /** Keep collections and fields (for a stable schema) but skip every Resend call and endpoint. */
@@ -161,6 +163,21 @@ export type ResendBroadcastsPluginOptions = {
    * sets one. The address must be on a domain verified in Resend.
    */
   from?: string
+  /**
+   * Campaigns in every language. When Payload localization is on, a campaign's subject, preview
+   * text and body (and the Newsletter Settings footer) are localized, every list keeps one Resend
+   * segment per language, and a send creates one broadcast per language, each to the subscribers who
+   * read it (see `locale` on a source). Pass `false` to keep one copy for everybody. Default: on
+   * when the config has `localization`.
+   */
+  localization?: false
+  /**
+   * Images in campaigns. Name an upload collection and the body editor gets an Image block.
+   * Mail clients fetch images from the internet, so a relative upload URL is prefixed with
+   * `baseUrl` (default: the server URL), and a broadcast whose images are not public — a relative
+   * URL, `localhost`, a private address — is refused unless `allowPrivateUrls` is set.
+   */
+  media?: { allowPrivateUrls?: boolean; baseUrl?: string; collection: string }
   replyTo?: string | string[]
   /**
    * Resend client options. `baseUrl` points the plugin at another API host — the dev app uses it for
@@ -194,6 +211,8 @@ export type SanitizedOptions = {
   disabled: boolean
   editor?: ResendBroadcastsPluginOptions['editor']
   from?: string
+  /** Set when campaigns are localized: Payload's locales, the default first. */
+  localization: null | SanitizedLocalization
   media?: { allowPrivateUrls: boolean; baseUrl?: string; collection: string }
   properties: Record<string, Omit<ContactPropertyDefinition, 'value'>>
   replyTo?: string | string[]
@@ -204,6 +223,11 @@ export type SanitizedOptions = {
   templates: Record<string, EmailTemplate>
   variables?: ResendBroadcastsPluginOptions['variables']
   webhookSecret?: string
+}
+
+export type SanitizedLocalization = {
+  defaultLocale: string
+  locales: Array<{ code: string; label: string }>
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -217,6 +241,8 @@ export type ListDoc = {
   filter?: null | Record<string, unknown>
   id: number | string
   lastSyncedAt?: null | string
+  /** One Resend segment per language, when campaigns are localized. */
+  localeSegments?: Array<{ locale: string; memberCount?: null | number; segmentId: string }> | null
   memberCount?: null | number
   name: string
   segmentId?: null | string
@@ -224,9 +250,20 @@ export type ListDoc = {
   syncError?: null | string
 }
 
+/** One language of a localized campaign, as handed to Resend. */
+export type CampaignBroadcast = {
+  broadcastId: string
+  locale: string
+  /** Subscribed members of the language's segment when it was sent. */
+  recipients?: null | number
+  status?: null | string
+}
+
 export type CampaignDoc = {
   body?: null | SerializedEditorState
   broadcastId?: null | string
+  /** Localized campaigns: one broadcast per language. */
+  broadcasts?: CampaignBroadcast[] | null
   from?: null | string
   id: number | string
   lastError?: null | string
@@ -297,6 +334,8 @@ export type ResendBroadcastsAPI = {
   refreshStatus: (campaignId: number | string) => Promise<CampaignDoc>
   render: (args: {
     campaign: CampaignDoc | number | string
+    /** The language to render, when campaigns are localized. Default: the subscriber's, else the default locale. */
+    locale?: string
     mode?: RenderMode
     subscriber?: Subscriber
   }) => Promise<RenderedCampaign>

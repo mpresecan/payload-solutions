@@ -15,7 +15,7 @@ import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ColorScheme } from '../render/color-scheme.js'
-import type { CampaignStatus, Subscriber, VariableInfo } from '../types.js'
+import type { CampaignBroadcast, CampaignStatus, Subscriber, VariableInfo } from '../types.js'
 
 import { forceColorScheme } from '../render/color-scheme.js'
 import { useRequest } from './api.js'
@@ -31,9 +31,12 @@ type Props = {
   testRecipient: string
 }
 
+type Language = { code: string; label: string; readers: null | number; translated: boolean }
+
 type PreviewResponse = {
   campaign: {
     broadcastId: null | string
+    broadcasts: CampaignBroadcast[]
     lastError: null | string
     scheduledAt: null | string
     sentAt: null | string
@@ -41,14 +44,18 @@ type PreviewResponse = {
   }
   html: string
   isSample: boolean
+  /** Localized campaigns only: every language, written or not, and its readers in the list. */
+  languages: Language[] | null
   list: {
     id: number | string
     lastSyncedAt: null | string
+    localeSegments: Array<{ locale: string; memberCount?: null | number; segmentId: string }> | null
     memberCount: null | number
     name: string
     segmentId: null | string
     source: string
   } | null
+  locale: null | string
   preheader?: string
   privateImages?: string[]
   subject: string
@@ -107,6 +114,10 @@ export const CampaignPreviewClient: React.FC<Props> = ({
 
   const [listId, setListId] = useState<null | string>(initialListId)
   const [subscriber, setSubscriber] = useState<null | Subscriber>(null)
+  // The language previewed; null follows the selected subscriber's language.
+  const [locale, setLocale] = useState<null | string>(null)
+  const localeRef = useRef<null | string>(null)
+  localeRef.current = locale
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [people, setPeople] = useState<null | SubscribersPage>(null)
@@ -141,6 +152,7 @@ export const CampaignPreviewClient: React.FC<Props> = ({
       const current = subscriberRef.current
       const data = await request<PreviewResponse>(`/${campaignsSlug}/${id}/preview`, {
         body: {
+          locale: localeRef.current ?? undefined,
           subscriber:
             current && current.id !== 'sample'
               ? { id: current.id, collection: current.collection }
@@ -163,7 +175,7 @@ export const CampaignPreviewClient: React.FC<Props> = ({
     if (isReady) {
       void load()
     }
-  }, [isReady, load, subscriber])
+  }, [isReady, load, subscriber, locale])
 
   // Skeleton at once on the first render; later only if slow enough to notice.
   useEffect(() => {
@@ -282,6 +294,7 @@ export const CampaignPreviewClient: React.FC<Props> = ({
     try {
       await request(`/${campaignsSlug}/${id}/test`, {
         body: {
+          locale: preview?.locale ?? undefined,
           subscriber:
             subscriber && subscriber.id !== 'sample'
               ? { id: subscriber.id, collection: subscriber.collection }
@@ -318,12 +331,31 @@ export const CampaignPreviewClient: React.FC<Props> = ({
   }
 
   const list = preview?.list
-  const audience = list?.memberCount ?? null
+  const languages = preview?.languages ?? null
+  // Languages that will get an email: those with readers in the list (and not handed over already).
+  const handedOver = new Set(
+    (preview?.campaign.broadcasts ?? [])
+      .filter((b) => b.status === 'queued' || b.status === 'sent')
+      .map((b) => b.locale),
+  )
+  const sendLanguages = (languages ?? []).filter(
+    (l) => (l.readers ?? 0) > 0 && !handedOver.has(l.code),
+  )
+  const untranslated = sendLanguages.filter((l) => !l.translated)
+  const missingSegments = languages
+    ? sendLanguages.filter((l) => !list?.localeSegments?.some((s) => s.locale === l.code))
+    : []
+  const audience = languages
+    ? sendLanguages.reduce((sum, l) => sum + (l.readers ?? 0), 0)
+    : (list?.memberCount ?? null)
   const canSend =
     !isLocked &&
     Boolean(list?.segmentId) &&
     !preview?.privateImages?.length &&
+    (!languages || (sendLanguages.length > 0 && !untranslated.length && !missingSegments.length)) &&
     (when === 'now' || Boolean(scheduledAt))
+  const languageName = (code: null | string | undefined) =>
+    languages?.find((l) => l.code === code)?.label ?? code ?? ''
 
   return (
     <div
@@ -358,6 +390,34 @@ export const CampaignPreviewClient: React.FC<Props> = ({
             </div>
           )}
 
+          {languages && (
+            <div className={`${baseClass}__languages`}>
+              <span className={`${baseClass}__languages-label`}>Language</span>
+              <div className={`${baseClass}__when`}>
+                {languages.map((language) => (
+                  <Pill
+                    key={language.code}
+                    onClick={() => setLocale(language.code)}
+                    pillStyle={
+                      preview?.locale === language.code
+                        ? 'dark'
+                        : language.translated
+                          ? 'light'
+                          : 'warning'
+                    }
+                    size="small"
+                  >
+                    {`${language.label}${language.readers ? ` · ${language.readers}` : ''}${language.translated ? '' : ' · not written'}`}
+                  </Pill>
+                ))}
+              </div>
+              <p className={`${baseClass}__hint`}>
+                Each reader gets the campaign in the language they signed up in; the number is how
+                many readers in this list read it. Picking a subscriber shows their language.
+              </p>
+            </div>
+          )}
+
           <TextInput
             hasMany={false}
             label="Find a subscriber"
@@ -387,13 +447,21 @@ export const CampaignPreviewClient: React.FC<Props> = ({
                       .filter(Boolean)
                       .join(' ')}
                     key={`${person.collection}:${person.id}`}
-                    onClick={() => setSubscriber(person)}
+                    onClick={() => {
+                      setLocale(null)
+                      setSubscriber(person)
+                    }}
                     type="button"
                   >
                     <span className={`${baseClass}__person-name`}>
                       {person.name || person.email}
                     </span>
                     <span className={`${baseClass}__person-email`}>{person.email}</span>
+                    {languages && person.locale && (
+                      <Pill pillStyle="light" size="small">
+                        {person.locale}
+                      </Pill>
+                    )}
                     {!person.subscribed && (
                       <Pill pillStyle="light-gray" size="small">
                         Unsubscribed
@@ -501,7 +569,11 @@ export const CampaignPreviewClient: React.FC<Props> = ({
 
           {status === 'sending' && (
             <>
-              <p className={`${baseClass}__hint`}>Resend is delivering it to the list’s segment.</p>
+              <p className={`${baseClass}__hint`}>
+                {languages
+                  ? `Resend is delivering it in ${preview?.campaign.broadcasts.length ?? 0} ${preview?.campaign.broadcasts.length === 1 ? 'language' : 'languages'}.`
+                  : 'Resend is delivering it to the list’s segment.'}
+              </p>
               <div className={`${baseClass}__panel-actions`}>
                 <Button
                   buttonStyle="transparent"
@@ -514,6 +586,20 @@ export const CampaignPreviewClient: React.FC<Props> = ({
               </div>
             </>
           )}
+
+          {languages && preview?.campaign.broadcasts.length ? (
+            <ul className={`${baseClass}__broadcasts`}>
+              {preview.campaign.broadcasts.map((b) => (
+                <li key={b.broadcastId}>
+                  <span>{languageName(b.locale)}</span>
+                  <span>
+                    {b.recipients ?? '?'} {b.recipients === 1 ? 'reader' : 'readers'}
+                  </span>
+                  <span>{b.status}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           {status === 'sent' && (
             <p className={`${baseClass}__hint`}>
@@ -567,6 +653,24 @@ export const CampaignPreviewClient: React.FC<Props> = ({
                   This list has no Resend segment yet. Resync it from the list first.
                 </Banner>
               )}
+              {untranslated.length ? (
+                <Banner type="error">
+                  Not written yet in{' '}
+                  {untranslated.map((l) => `${l.label} (${l.readers} ${l.readers === 1 ? 'reader' : 'readers'})`).join(', ')}.
+                  Write or translate the campaign into every language its readers read before
+                  sending.
+                </Banner>
+              ) : null}
+              {missingSegments.length && !untranslated.length ? (
+                <Banner type="info">
+                  This list has no Resend segment for{' '}
+                  {missingSegments.map((l) => l.label).join(', ')} yet. Resync it from the list
+                  first.
+                </Banner>
+              ) : null}
+              {languages && list && !sendLanguages.length ? (
+                <Banner type="info">Nobody in this list is subscribed yet.</Banner>
+              ) : null}
               <div className={`${baseClass}__panel-actions`}>
                 <Button
                   disabled={busy || !canSend}
@@ -577,9 +681,9 @@ export const CampaignPreviewClient: React.FC<Props> = ({
                 </Button>
               </div>
               <p className={`${baseClass}__hint`}>
-                The email is handed to Resend as a broadcast to the segment of “{list?.name ?? '—'}
-                ”. Resend fills in each subscriber’s variables and skips everyone who has
-                unsubscribed.
+                {languages
+                  ? `One broadcast per language goes to the readers of “${list?.name ?? '—'}” who read it: ${sendLanguages.map((l) => `${l.label} ${l.readers}`).join(', ') || 'nobody yet'}. Resend fills in each subscriber’s variables and skips everyone who has unsubscribed.`
+                  : `The email is handed to Resend as a broadcast to the segment of “${list?.name ?? '—'}”. Resend fills in each subscriber’s variables and skips everyone who has unsubscribed.`}
               </p>
             </>
           )}
@@ -673,7 +777,7 @@ export const CampaignPreviewClient: React.FC<Props> = ({
           <div className={`${baseClass}__subject`}>
             <span className={`${baseClass}__subject-label`}>
               {preview?.subscriber
-                ? `To ${preview.subscriber.name ? `${preview.subscriber.name} <${preview.subscriber.email}>` : preview.subscriber.email}${preview.isSample ? ' (sample)' : ''}`
+                ? `To ${preview.subscriber.name ? `${preview.subscriber.name} <${preview.subscriber.email}>` : preview.subscriber.email}${preview.isSample ? ' (sample)' : ''}${preview.locale && languages ? ` · ${languageName(preview.locale)}` : ''}`
                 : 'Subject'}
             </span>
             {showSkeleton ? (
@@ -720,8 +824,8 @@ export const CampaignPreviewClient: React.FC<Props> = ({
       <ConfirmationModal
         body={
           when === 'later'
-            ? `Resend will send “${preview?.subject ?? ''}” to ${audience ?? 'every subscribed contact'} in “${list?.name ?? ''}” on ${scheduledAt?.toLocaleString() ?? ''}. You can cancel until then.`
-            : `Resend starts sending “${preview?.subject ?? ''}” to ${audience ?? 'every subscribed contact'} in “${list?.name ?? ''}” right away. This cannot be undone.`
+            ? `Resend will send “${preview?.subject ?? ''}” to ${audience ?? 'every subscribed contact'} in “${list?.name ?? ''}”${languages ? `, each in their language (${sendLanguages.map((l) => l.label).join(', ')}),` : ''} on ${scheduledAt?.toLocaleString() ?? ''}. You can cancel until then.`
+            : `Resend starts sending “${preview?.subject ?? ''}” to ${audience ?? 'every subscribed contact'} in “${list?.name ?? ''}”${languages ? `, each in their language (${sendLanguages.map((l) => l.label).join(', ')}),` : ''} right away. This cannot be undone.`
         }
         confirmingLabel="Sending…"
         confirmLabel={when === 'later' ? 'Schedule' : 'Send now'}

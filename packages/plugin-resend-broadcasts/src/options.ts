@@ -1,3 +1,5 @@
+import type { Config } from 'payload'
+
 import type { ResendBroadcastsPluginOptions, SanitizedOptions, SanitizedSource } from './types.js'
 
 import {
@@ -6,11 +8,15 @@ import {
   PROPERTY_KEY_PATTERN,
   RESERVED_TOKENS,
 } from './constants.js'
+import { readLocalization } from './localization/locales.js'
 import { DefaultTemplate } from './render/template.js'
 
 const isLoggedIn = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
 
-export function sanitizeOptions(options: ResendBroadcastsPluginOptions): SanitizedOptions {
+export function sanitizeOptions(
+  options: ResendBroadcastsPluginOptions,
+  config: Pick<Config, 'localization'> = {},
+): SanitizedOptions {
   if (!options.sources?.length) {
     throw new Error('[plugin-resend-broadcasts] `sources` needs at least one collection.')
   }
@@ -52,6 +58,7 @@ export function sanitizeOptions(options: ResendBroadcastsPluginOptions): Sanitiz
         subscribed: fields.subscribed ?? 'subscribed',
       },
       label: source.label,
+      locale: source.locale,
       properties: source.properties ?? {},
     }
   })
@@ -64,6 +71,8 @@ export function sanitizeOptions(options: ResendBroadcastsPluginOptions): Sanitiz
     deleteContacts: options.deleteContacts ?? true,
     disabled: options.disabled ?? false,
     editor: options.editor,
+    from: options.from,
+    localization: readLocalization(config, options.localization),
     media: options.media
       ? {
           allowPrivateUrls: options.media.allowPrivateUrls ?? false,
@@ -71,7 +80,6 @@ export function sanitizeOptions(options: ResendBroadcastsPluginOptions): Sanitiz
           collection: options.media.collection,
         }
       : undefined,
-    from: options.from,
     properties,
     replyTo: options.replyTo,
     resend: options.resend ?? {},

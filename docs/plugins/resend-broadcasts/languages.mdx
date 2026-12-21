@@ -1,0 +1,64 @@
+---
+title: Languages
+seoTitle: Multilingual newsletters in Payload
+description: With Payload localization on, every campaign is written per language and each subscriber receives it in the language they read, as one Resend broadcast per language.
+---
+
+When your Payload config has `localization`, campaigns become multilingual on their own. Each subscriber reads newsletters in one language; a campaign is written once per language; and a send hands Resend one broadcast per language, each to the readers of that language. Nobody receives a language they did not sign up in, and nothing is sent while a language with readers is unwritten.
+
+## Tell the plugin what each subscriber reads
+
+Give every source a `locale`: the path of a field that holds a locale code, or a function that returns one.
+
+```ts
+resendBroadcastsPlugin({
+  sources: [
+    {
+      collection: 'subscribers',
+      locale: 'language', // or ({ doc }) => doc.profile?.language
+    },
+  ],
+})
+```
+
+The value is matched against Payload's locale codes: `hr` and `HR` are `hr`, a regional `hr-HR` is `hr`, and anything else, or no value, counts as the default locale. Record the language a reader signed up in, the page's locale on your sign-up form, and they will be written to in it.
+
+## What becomes localized
+
+| Where | Localized |
+| --- | --- |
+| Campaign | subject, preview text, body |
+| Newsletter Settings | footer, unsubscribe link text |
+| Campaign name, list, sender, template | shared by every language |
+
+Switch language with the admin's locale menu to write each one. Machine translation tools that fill localized fields (the Payload AI plugin, or your own script calling the Local API with `locale`) work on campaigns like on any other document.
+
+## Lists keep one segment per language
+
+Next to its own segment, a list keeps one Resend segment per locale, named `Everyone (hr)`, `Everyone (de)` and so on. They appear under **Languages** in the list's sidebar with their subscribed counts. Membership follows the documents exactly like the main segment: a new reader joins the segment of their language, and a reader who changes language moves to the new one.
+
+The segments are made by a resync. A list created after localization was turned on has them at once; for lists that already existed, run **Resync all** once.
+
+## Preview in any language
+
+**Preview & send** shows a **Language** row: every locale, how many readers of the list read it, and whether it is written yet (an unwritten one is marked). Picking a subscriber switches to their language; picking a language shows that copy. Tests are sent in the language on screen.
+
+**Live Preview** (the button in the editor's header) shows the email beside the editor and re-renders it as you type, in the language you are editing, before anything is saved.
+
+## Sending
+
+A send:
+
+1. counts the list's subscribed readers per language from your database, right then;
+2. refuses, naming each one, while any language **with readers** has no subject or body. Languages without readers are skipped and need no copy;
+3. renders every language and checks each, like a single-language send (unsubscribe link, public images);
+4. creates one draft broadcast per language, to that language's segment. If Resend refuses one, the drafts are deleted and **nothing is sent**;
+5. sends (or schedules) the drafts one after the other.
+
+The campaign records them under **Broadcasts** in its sidebar: language, readers, Resend broadcast id and status. **Check status** follows each one; the campaign is **Sent** once all are. Cancelling a scheduled campaign cancels every language.
+
+If Resend fails a language at step 5, the campaign is **Failed** with the languages that went out and the ones that did not. Sending again sends only the missing ones.
+
+## Turning it off
+
+`localization: false` in the plugin options keeps one copy for everybody even when Payload is localized.

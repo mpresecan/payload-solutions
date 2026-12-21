@@ -137,9 +137,15 @@ export function createRuntime(options: SanitizedOptions): Runtime {
       idle,
       options,
       refreshStatus: (id) => refreshCampaign(ctx(), id),
-      render: async ({ campaign, mode = 'preview', subscriber }) => {
-        const doc = typeof campaign === 'object' ? campaign : await loadCampaign(ctx(), campaign)
-        return renderFor(ctx(), doc, { mode, subscriber })
+      render: async ({ campaign, locale, mode = 'preview', subscriber }) => {
+        const language = options.localization
+          ? (locale ?? subscriber?.locale ?? options.localization.defaultLocale)
+          : undefined
+        const doc =
+          typeof campaign === 'object'
+            ? campaign
+            : await loadCampaign(ctx(), campaign, { locale: language })
+        return renderFor(ctx(), doc, { locale: language, mode, subscriber })
       },
       resync: (args) => resync(ctx(args?.req), { force: args?.force, lists: args?.lists }),
       send: (id, args) => sendCampaign(ctx(), id, args),

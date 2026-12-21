@@ -147,6 +147,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -232,7 +233,7 @@ export interface NewsletterList {
   createdAt: string;
 }
 /**
- * Newsletters sent through Resend Broadcasts. Write the copy here, then open Preview & send to see it as any subscriber, send a test, and send or schedule it.
+ * Newsletters sent through Resend Broadcasts. Write the copy here, watch it in Live Preview, then open Preview & send to see it as any subscriber, send a test, and send or schedule it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "newsletter-campaigns".
@@ -425,6 +426,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:

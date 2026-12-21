@@ -48,6 +48,8 @@ Add `media: { collection: 'media' }` for an **Image** block in campaigns; the me
 
 In the admin: **Newsletter → Lists** (Resend segments, optionally filtered with a Payload query), **Campaigns** (with the **Preview & send** tab), **Sync runs** and **Newsletter Settings**.
 
+With Payload `localization` on, campaigns are written in every language and each subscriber gets theirs: give the source a `locale` (the field holding the language they read), and a send creates one broadcast per language, to that language's segment of the list. See [Languages](https://payload.solutions/docs/plugins/resend-broadcasts/languages). **Live Preview** shows the email beside the editor as you type.
+
 Write `{{firstName|there}}` in a campaign and the preview shows each subscriber's own value; at send time it becomes Resend's `{{{contact.first_name|there}}}`, so the campaign is rendered once and Resend personalises it per contact.
 
 ## Screenshots
@@ -106,7 +108,7 @@ More in the documentation: https://payload.solutions/docs/plugins/resend-broadca
 ```sh
 pnpm dev          # admin on http://localhost:3500/admin, dev@payloadcms.com / test
 pnpm test:unit    # tokens, resolver, options
-pnpm test:int     # real Payload + SQLite against the in-memory Resend mock
+pnpm test:int     # real Payload + SQLite against the in-memory Resend mock (then again localized: en, hr, de)
 pnpm test:e2e     # Playwright against `pnpm dev`
 ```
 

@@ -1,4 +1,4 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { CollectionConfig, Field, Where } from 'payload'
 
 import { APIError } from 'payload'
 
@@ -8,6 +8,7 @@ import type { ListDoc, SanitizedOptions } from '../types.js'
 import { COMPONENT_PREFIX, INTERNAL_WRITE } from '../constants.js'
 import { createListEndpoints } from '../endpoints/lists.js'
 import { isNotFound } from '../resend/client.js'
+import { localeSegmentName } from '../sync/resync.js'
 
 /**
  * A list is a named slice of one source collection — every document, or the ones a filter matches —
@@ -117,6 +118,27 @@ export function createListsCollection(
         },
         label: 'Subscribed members',
       },
+      ...(options.localization
+        ? [
+            {
+              name: 'localeSegments',
+              type: 'array',
+              admin: {
+                description:
+                  'One Resend segment per language: a localized campaign goes to each in its own language.',
+                initCollapsed: true,
+                position: 'sidebar',
+                readOnly: true,
+              },
+              fields: [
+                { name: 'locale', type: 'text', required: true },
+                { name: 'segmentId', type: 'text', required: true },
+                { name: 'memberCount', type: 'number', label: 'Subscribed members' },
+              ],
+              label: 'Languages',
+            } satisfies Field,
+          ]
+        : []),
       {
         name: 'lastSyncedAt',
         type: 'date',
@@ -142,18 +164,25 @@ export function createListsCollection(
               }
               const list = doc as ListDoc
               const previous = previousDoc as ListDoc | undefined
-              if (operation === 'update' && previous?.name !== list.name && list.segmentId) {
-                try {
-                  await runtime
-                    .client()
-                    .call('rename segment', (r) =>
-                      r.segments.update(list.segmentId!, { name: list.name }),
-                    )
-                } catch (error) {
-                  req.payload.logger.warn({
-                    err: error,
-                    msg: '[plugin-resend-broadcasts] Could not rename the Resend segment.',
-                  })
+              if (operation === 'update' && previous?.name !== list.name) {
+                const renames = [
+                  ...(list.segmentId ? [{ id: list.segmentId, name: list.name }] : []),
+                  ...(list.localeSegments ?? []).map((s) => ({
+                    id: s.segmentId,
+                    name: localeSegmentName(list, s.locale),
+                  })),
+                ]
+                for (const { id, name } of renames) {
+                  try {
+                    await runtime
+                      .client()
+                      .call('rename segment', (r) => r.segments.update(id, { name }))
+                  } catch (error) {
+                    req.payload.logger.warn({
+                      err: error,
+                      msg: '[plugin-resend-broadcasts] Could not rename the Resend segment.',
+                    })
+                  }
                 }
               }
               const membershipChanged =
@@ -174,18 +203,23 @@ export function createListsCollection(
           ],
           afterDelete: [
             async ({ doc, req }) => {
-              const segmentId = (doc as ListDoc).segmentId
-              if (!segmentId) {
-                return
-              }
-              try {
-                await runtime.client().call('delete segment', (r) => r.segments.remove(segmentId))
-              } catch (error) {
-                if (!isNotFound(error)) {
-                  req.payload.logger.warn({
-                    err: error,
-                    msg: '[plugin-resend-broadcasts] Could not delete the Resend segment.',
-                  })
+              const list = doc as ListDoc
+              const segmentIds = [
+                list.segmentId,
+                ...(list.localeSegments ?? []).map((s) => s.segmentId),
+              ].filter((id): id is string => Boolean(id))
+              for (const segmentId of segmentIds) {
+                try {
+                  await runtime
+                    .client()
+                    .call('delete segment', (r) => r.segments.remove(segmentId))
+                } catch (error) {
+                  if (!isNotFound(error)) {
+                    req.payload.logger.warn({
+                      err: error,
+                      msg: '[plugin-resend-broadcasts] Could not delete the Resend segment.',
+                    })
+                  }
                 }
               }
             },
@@ -198,6 +232,7 @@ export function createListsCollection(
               // Lists are mirrored by the plugin; these are never written from outside.
               for (const key of [
                 'segmentId',
+                'localeSegments',
                 'memberCount',
                 'lastSyncedAt',
                 'syncError',

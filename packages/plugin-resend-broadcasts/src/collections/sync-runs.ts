@@ -99,6 +99,7 @@ export function createSettingsGlobal(options: SanitizedOptions): GlobalConfig {
             'Under every campaign: who you are and why the reader gets this. The unsubscribe link is added below it automatically.',
         },
         editor: options.editor ?? createEmailEditor({ mediaCollection: options.media?.collection }),
+        localized: Boolean(options.localization),
       },
       {
         type: 'row',
@@ -108,6 +109,7 @@ export function createSettingsGlobal(options: SanitizedOptions): GlobalConfig {
             type: 'text',
             defaultValue: 'Unsubscribe',
             label: 'Unsubscribe link text',
+            localized: Boolean(options.localization),
           },
           {
             name: 'testRecipient',

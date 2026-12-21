@@ -1,6 +1,6 @@
 {
   "title": "Resend Broadcasts",
-  "description": "Alpha · Newsletters sent as Resend broadcasts",
+  "description": "Alpha \u00b7 Newsletters sent as Resend broadcasts",
   "root": true,
   "pages": [
     "index",
@@ -8,6 +8,7 @@
     "sources",
     "lists",
     "campaigns",
+    "languages",
     "templates",
     "webhooks",
     "api",

@@ -65,7 +65,9 @@ export const seed = async (payload: Payload) => {
     },
   })
 
-  for (const person of PEOPLE) {
+  // With NEWSLETTER_LOCALES set, the readers are spread over the languages.
+  const locales = payload.config.localization ? payload.config.localization.localeCodes : []
+  for (const [index, person] of PEOPLE.entries()) {
     await payload.create({
       collection: 'subscribers',
       data: {
@@ -74,7 +76,8 @@ export const seed = async (payload: Payload) => {
         email: person.email,
         plan: person.plan,
         subscribed: person.subscribed ?? true,
-      },
+        ...(locales.length ? { language: locales[index % locales.length] } : {}),
+      } as never,
     })
   }
 
